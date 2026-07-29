@@ -35,20 +35,27 @@ Drop an org-branded `.pptx`/`.potx` in `preso/templates/` and point the builder 
 files are **git-ignored** (they're often proprietary) — symlink yours in, or commit only a
 neutral house template you own. The builder works with no template at all (plain slides).
 
-`build_uw_deck.py` is a second, **styled** builder over the same deck format: it renders onto
-a branded template in `templates/` and applies a house idiom (accent tick + hairline rule
-under each title, a single accent colour, theme fonts inherited from the template). It reads
-the identical Markdown, so the `.md` is still the source of record.
+`build_branded_deck.py` is a second, **styled** builder over the same deck format: it renders
+onto your branded template and applies a house idiom (accent tick + hairline rule under each
+title, a single accent colour, theme fonts inherited from the template). It reads the
+identical Markdown, so the `.md` is still the source of record.
 
 ```sh
-python3 build_uw_deck.py <deck>.md \
+python3 build_branded_deck.py <deck>.md \
     [--template templates/<branded>.pptx] [--source-line "…"] [--badge "…"]
 ```
 
+With no `--template` it uses the single template in `templates/`, and says so if there is
+none or more than one.
+
+To adopt it, edit the **`BRAND` block** at the top of the file — accent colour, neutrals,
+your template's layout indices, and the content geometry. That block is the only
+org-specific part; the rest of the file is generic. Or delete the file and use
+`build_pptx.py` for unbranded slides.
+
 Output is named `<deck>.<brand>.pptx` after the template it was built on. That shape is
 **git-ignored**: the rendered file embeds the branded template's assets, so it stays local
-and is rebuilt from the `.md` rather than committed. Swap the palette constants at the top of
-the file for your own brand, or delete the file and use `build_pptx.py` for plain slides.
+and is rebuilt from the `.md` rather than committed.
 
 ## Files
 
@@ -58,7 +65,7 @@ preso/
   requirements.txt             python-pptx (the only third-party dep in the repo)
   build.sh                     wrapper: dep/template checks, renders <deck>.md -> <deck>.pptx
   build_pptx.py                the deterministic builder (python-pptx)
-  build_uw_deck.py             styled builder: same deck format, onto a branded template
+  build_branded_deck.py        styled builder: same deck format, onto a branded template
   example-recommendation.md    a domain-neutral worked deck (delete with the other examples)
   curated-corpus-overview.md   what this repo is + how it's used (non-technical, 10 slides)
   templates/                   branded .pptx/.potx go here (git-ignored)

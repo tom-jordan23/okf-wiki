@@ -172,7 +172,7 @@ Regenerate at every tier — the moment you nudge the output by hand, it forks f
 and the corpus quietly stops being true.
 
 This deck is the demonstration: everything you are looking at was drawn from a text file
-against the UW template, so re-running the build reproduces it exactly.
+against our branded template, so re-running the build reproduces it exactly.
 
 ---
 

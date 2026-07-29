@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Render a preso/-format Markdown speaker-script into a UW-Madison-themed .pptx.
+"""Render a preso/-format Markdown speaker-script onto an org-branded .pptx template.
 
-Consumes exactly the deck format okf-wiki's preso/build_pptx.py defines (title block,
-'---' slide separators, '## heading', '> BLUF', '- bullets', 'Notes:' speaker notes),
-so the Markdown stays the single source of record.
+Consumes exactly the deck format preso/build_pptx.py defines (title block, '---' slide
+separators, '## heading', '> BLUF', '- bullets', 'Notes:' speaker notes), so the Markdown
+stays the single source of record.
 
-Styling follows a house idiom: a branded template supplies the master and theme fonts;
-this builder adds a cardinal tick + hairline rule under each title, ink body text, and
-accent colour used only where it carries meaning. Swap the palette constants below for
-your own brand.
+The branded template supplies the master, theme fonts, and any logo/crest; this builder
+adds the house idiom on top — an accent tick continuing as a hairline rule under each
+title, ink body text, and accent colour used only where it carries meaning.
+
+To adopt it for your organisation, edit the BRAND block below and drop your template in
+preso/templates/ (git-ignored). Nothing else in the file is org-specific.
 
 Usage:
-    python3 build_uw_deck.py <deck.md> [--out <deck.pptx>] [--template <uw.pptx>]
+    python3 build_branded_deck.py <deck.md> [--template <branded.pptx>] [--out <x.pptx>]
+                                            [--source-line "…"] [--badge "…"]
 """
 from __future__ import annotations
 
@@ -29,22 +32,31 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 from lxml import etree
 
-DEFAULT_TEMPLATE = Path(__file__).parent / "templates" / "uw-text-heavy.pptx"
+TEMPLATE_DIR = Path(__file__).parent / "templates"
 
-# ── palette (UW brand + neutrals; swap for your own) ───────────────────────
-CARDINAL = RGBColor(0xC5, 0x05, 0x0C)
-INK = RGBColor(0x1A, 0x25, 0x40)
-GREY = RGBColor(0x4A, 0x57, 0x77)
-RULE = RGBColor(0xD8, 0xDB, 0xE2)
+# ══════════════════════════════════════════════════════════════════════════
+# BRAND — the only org-specific block. Edit these for your organisation.
+# ══════════════════════════════════════════════════════════════════════════
+# Palette. ACCENT is the one brand colour; the rest are neutrals. Colour is
+# used sparingly and never as the sole carrier of meaning — see the visual
+# vocabulary note (okf/concepts/visual-vocabulary.md).
+ACCENT = RGBColor(0xC5, 0x05, 0x0C)   # brand accent: titles on the cover, ticks, BLUF
+INK = RGBColor(0x1A, 0x25, 0x40)      # body text
+GREY = RGBColor(0x4A, 0x57, 0x77)     # secondary text
+RULE = RGBColor(0xD8, 0xDB, 0xE2)     # hairline separators
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 
-# Layout indices (verified against the uw-text-heavy template)
+# Layout indices into your template's slide masters. VERIFY THESE against your
+# own template — they differ per template. To list them:
+#   python3 -c "from pptx import Presentation; \
+#       print([(i, l.name) for i, l in enumerate(Presentation('t.pptx').slide_layouts)])"
 L_TITLE_SLIDE = 1
 L_BLANK = 7
 
-# Content geometry
-X0 = 0.6
-CW = 12.1
+# Content geometry, in inches, for a 13.333 x 7.5 (16:9) slide.
+X0 = 0.6    # left margin
+CW = 12.1   # content width
+# ══════════════════════════════════════════════════════════════════════════
 
 
 # ── parsing (mirrors preso/build_pptx.py) ──────────────────────────────────
@@ -223,7 +235,7 @@ def cover(prs, title, subtitle, notes, source_line, badge):
     slide = prs.slides.add_slide(prs.slide_layouts[L_TITLE_SLIDE])
     remove_all_placeholders(slide)
     tf = add_textbox(slide, X0, 2.3, 12.0, 1.6)
-    rich_para(tf, [(title, True)], size=40, color=CARDINAL, first=True)
+    rich_para(tf, [(title, True)], size=40, color=ACCENT, first=True)
     # the Title Slide layout already carries a cardinal rule here — don't double it
     tf = add_textbox(slide, X0, 4.15, 12.0, 0.9)
     rich_para(tf, split_markup(subtitle), size=20, color=INK, first=True)
@@ -231,21 +243,21 @@ def cover(prs, title, subtitle, notes, source_line, badge):
         tf = add_textbox(slide, X0, 5.15, 12.0, 0.5)
         rich_para(tf, [(source_line, False, True)], size=12.5, color=GREY, first=True)
     if badge:
-        add_box(slide, X0, 5.8, 4.6, 0.4, badge, fill=WHITE, line=CARDINAL,
-                line_width=1.1, font_size=11.5, font_color=CARDINAL, bold=True,
+        add_box(slide, X0, 5.8, 4.6, 0.4, badge, fill=WHITE, line=ACCENT,
+                line_width=1.1, font_size=11.5, font_color=ACCENT, bold=True,
                 align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     add_speaker_notes(slide, notes)
     return slide
 
 
 def content_slide(prs, title, *, title_size=25):
-    """Title + the signature rule: a short cardinal tick continuing as a
+    """Title + the signature rule: a short accent tick continuing as a
     hairline grey rule across the content width."""
     slide = prs.slides.add_slide(prs.slide_layouts[L_BLANK])
     remove_all_placeholders(slide)
     tf = add_textbox(slide, X0, 0.42, CW + 0.15, 0.72)
     rich_para(tf, [(title, True)], size=title_size, color=INK, first=True)
-    add_box(slide, X0, 1.18, 1.15, 0.024, fill=CARDINAL)
+    add_box(slide, X0, 1.18, 1.15, 0.024, fill=ACCENT)
     add_box(slide, X0 + 1.15, 1.18, CW - 1.15, 0.014, fill=RULE)
     return slide
 
@@ -255,7 +267,7 @@ def build_content(prs, s):
     y = 1.5
     if s["bluf"]:
         tf = add_textbox(slide, X0, y, CW, 0.8)
-        rich_para(tf, split_markup(s["bluf"]), size=15, color=CARDINAL,
+        rich_para(tf, split_markup(s["bluf"]), size=15, color=ACCENT,
                   first=True)
         for run in tf.paragraphs[0].runs:
             run.font.bold = True
@@ -272,11 +284,35 @@ def build_content(prs, s):
     return slide
 
 
+def resolve_template(explicit: str | None):
+    """Return the template to build on: the one given, else the single template in
+    preso/templates/. Ambiguity and absence are both errors with a usable message."""
+    if explicit:
+        path = Path(explicit)
+        if not path.is_file():
+            raise SystemExit(f"error: branded template not found: {explicit}")
+        return path
+
+    found = sorted(p for p in TEMPLATE_DIR.glob("*.p[po]t*x") if p.is_file())
+    if not found:
+        raise SystemExit(
+            f"error: no branded template in {TEMPLATE_DIR}/.\n"
+            "       Drop (or symlink) your org's .pptx/.potx there — those files are\n"
+            "       git-ignored — or pass --template. See preso/README.md.\n"
+            "       For unbranded slides, use build_pptx.py instead."
+        )
+    if len(found) > 1:
+        names = ", ".join(p.name for p in found)
+        raise SystemExit(f"error: several templates in {TEMPLATE_DIR}/ ({names}); "
+                         "pick one with --template.")
+    return found[0]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("deck")
     ap.add_argument("--out")
-    ap.add_argument("--template", default=str(DEFAULT_TEMPLATE))
+    ap.add_argument("--template", help="branded .pptx/.potx (default: the one in templates/)")
     ap.add_argument("--source-line", default="")
     ap.add_argument("--badge", default="")
     args = ap.parse_args()
@@ -284,24 +320,23 @@ def main() -> int:
     if not os.path.isfile(args.deck):
         sys.stderr.write(f"error: no such deck file: {args.deck}\n")
         return 2
-    if not os.path.isfile(args.template):
-        sys.stderr.write(f"error: branded template not found: {args.template}\n")
-        return 2
+    template = resolve_template(args.template)
 
     with open(args.deck, encoding="utf-8") as f:
         title, subtitle, title_notes, slides = parse_deck(f.read())
 
-    prs = fresh_presentation(Path(args.template))
+    prs = fresh_presentation(template)
     cover(prs, title, subtitle, title_notes, args.source_line, args.badge)
     for s in slides:
         build_content(prs, s)
 
-    # Default output carries a brand suffix (<deck>.<brand>.pptx) — it embeds the
-    # branded template's assets, and .gitignore keeps that shape out of the repo.
-    brand = os.path.basename(args.template).split("-")[0].split(".")[0]
+    # Default output carries a brand suffix (<deck>.<brand>.pptx), taken from the
+    # template's name — it embeds the template's assets, and .gitignore keeps that
+    # shape out of the repo.
+    brand = template.stem.split("-")[0]
     out = args.out or f"{os.path.splitext(args.deck)[0]}.{brand}.pptx"
     prs.save(out)
-    print(f"built {out}  ({len(slides) + 1} slides, template={os.path.basename(args.template)})")
+    print(f"built {out}  ({len(slides) + 1} slides, template={template.name})")
     return 0
 
 
