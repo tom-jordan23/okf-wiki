@@ -27,6 +27,10 @@ Thumbs.db
 # want them versioned. Office lock files are never committed.
 /preso/templates/*.pptx
 /preso/templates/*.potx
+# ...except decks rendered onto a branded template, which carry a brand suffix
+# (<deck>.<brand>.pptx). That output embeds the template's proprietary assets, so it stays
+# local — the .md is the source of record; rebuild rather than commit.
+/preso/*.*.pptx
 ~$*
 
 # Generated docs-site output (when a generator is added later)
