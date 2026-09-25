@@ -210,6 +210,13 @@ class Migrate(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("declares OKF v0.2", r.stdout)
 
+    def test_a_note_already_in_v02_form_is_left_alone(self):
+        v02 = '---\ntype: concept\ntitle: Already\nstatus: stable\nstale_after: 2027-01-01T00:00:00Z\n---\n# Already\n'
+        with open(os.path.join(self.b, "concepts/already.md"), "w") as f:
+            f.write(v02)
+        self.applied()
+        self.assertEqual(self.read("concepts/already.md"), v02)
+
     # --- refusal: never guess
 
     def test_an_unknown_verifier_is_refused_and_nothing_changes(self):

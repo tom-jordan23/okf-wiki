@@ -36,7 +36,9 @@ import sys
 
 OWNER_ADDRESSES = {"tom.jordan23@gmail.com": "human:tom-jordan23"}
 AGENT = "claude/unrecorded"
-STATUS = {"verified": "stable", "draft": "draft", "disputed": "draft"}
+# v0.2 statuses pass through: a note that already arrived in v0.2 form (e.g. a template
+# carried by propagate.py) is left as it is.
+STATUS = {"verified": "stable", "draft": "draft", "disputed": "draft", "stable": "stable", "deprecated": "deprecated"}
 DATE = re.compile(r"^\d{4}-\d\d-\d\d$|^YYYY-MM-DD$")  # the templates carry the placeholder
 
 
