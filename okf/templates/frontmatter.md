@@ -22,7 +22,8 @@ The canonical field list every note copies: the **OKF v0.2** fields (from the
 [spec](../sources/okf-v0-2-spec.md)), whose provenance, trust and lifecycle families carry
 our integrity rules, plus a few **extension keys** of ours (OKF permits them). See
 `CLAUDE.md` for the rules these fields serve, and
-[ADR-0007](../decisions/0007-adopt-okf-v0-2.md) for how the v0.1 fields map.
+[okf-wiki's ADR-0007](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0007-adopt-okf-v0-2.md)
+(the template's decision, not this bundle's) for how the v0.1 fields map.
 
 Frontmatter must be real YAML: quote any value that contains `: `.
 
