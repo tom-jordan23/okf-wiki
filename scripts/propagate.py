@@ -8,7 +8,8 @@ changed. This script does that, and refuses where copying would be wrong.
 For each derived repo, for the files the commit changed under the paths the template
 owns (TEMPLATE_PATHS):
 
-- **up to date**: every file already matches the commit. Nothing to do.
+- **up to date**: every file already matches the commit, or a later template version of
+  itself (the repo is ahead). Nothing to do.
 - A file equal to *any earlier* template version of itself is template content that fell
   behind, and is updated. A file the repo removed, which existed before the commit, stays
   removed (the repo dropped it on purpose, e.g. an optional extension).
@@ -96,6 +97,13 @@ def template_versions(commit: str, path: str) -> set[bytes]:
     return {b for b in (blob(c, path) for c in out) if b is not None}
 
 
+def later_versions(commit: str, path: str) -> set[bytes]:
+    """Every version of `path` the template has had after `commit`: a repo holding one of
+    these is ahead of this commit, not changed locally."""
+    out = git(TEMPLATE, "log", "--format=%H", f"{commit}..HEAD", "--", path, check=False).split()
+    return {b for b in (blob(c, path) for c in out) if b is not None}
+
+
 def plan(repo: str, commit: str, files: list[str], skip_local: bool = False):
     """(state, reason, files to copy, locally changed files).
     state: 'up to date' | 'refused' | 'update'."""
@@ -107,8 +115,8 @@ def plan(repo: str, commit: str, files: list[str], skip_local: bool = False):
     carry, local, removed = [], [], []
     for f in files:
         now, after = read(repo, f), blob(commit, f)
-        if now == after:
-            continue
+        if now == after or (now is not None and now in later_versions(commit, f)):
+            continue  # at this commit, or already past it
         if now is None and blob(f"{commit}^", f) is not None:
             removed.append(f)  # the repo dropped it; do not bring it back
         elif now is None or now in template_versions(commit, f):

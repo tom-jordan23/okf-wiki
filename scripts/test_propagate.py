@@ -179,6 +179,17 @@ class Propagate(unittest.TestCase):
         body = sh(self.repos["edited"], "git", "log", "-1", "--format=%b")
         self.assertIn("Not carried, changed locally (merge by hand): chat/navigator.py", body)
 
+    def test_a_repo_already_past_the_commit_is_up_to_date(self):
+        self.run_it(["clean"], "--apply")
+        write(os.path.join(self.tpl, "chat", "navigator.py"), "v3\n")
+        newer = commit_all(self.tpl, "navigator: v3")
+        self.commit, old = newer, self.commit
+        self.run_it(["clean"], "--apply")
+        self.commit = old  # re-run the older commit against a repo now at v3
+        r = self.run_it(["clean"], "--apply")
+        self.assertIn("clean: up to date", r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_the_script_itself_is_not_carried(self):
         with open(os.path.join(self.tpl, "scripts", "propagate.py"), "a") as f:
             f.write("# changed\n")
