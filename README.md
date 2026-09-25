@@ -39,8 +39,8 @@ efforts. It only touches the files the commit changed under `chat/`, `scripts/`,
 `okf/templates/` and `deploy/`:
 
 - An effort that **changed** one of those files itself is refused and left alone.
-- The others get the copy, their own checks run (`validate.py`, the navigator and propagate
-  tests, and the chat dry run), and the change is committed as that repo's owner.
+- The others get the copy, their own checks run (`validate.py`, the navigator tests, and the chat dry
+  run), and the change is committed as that repo's owner.
 - If a check fails, the copy is undone.
 - It never pushes, and without `--apply` it only reports.
 

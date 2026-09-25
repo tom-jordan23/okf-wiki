@@ -38,13 +38,16 @@ import sys
 # CLAUDE.md, its okf/ notes) is the effort's own and is never touched.
 TEMPLATE_PATHS = ("chat/", "scripts/", "okf/templates/", "deploy/")
 
+# The template's own tooling, never carried: in an effort it would treat that effort as
+# the template.
+TEMPLATE_ONLY = {"scripts/propagate.py", "scripts/test_propagate.py"}
+
 # Run in the derived repo after copying, in order; a check is skipped if its script is
 # not there. A non-zero exit undoes the copy.
 CHECKS = (
     # A stricter validator must not land in a repo whose bundle it would reject.
     ("scripts/validate.py", ["python3", "scripts/validate.py"]),
     ("chat/test_navigator.py", ["python3", "chat/test_navigator.py"]),
-    ("scripts/test_propagate.py", ["python3", "scripts/test_propagate.py"]),
     ("chat/run_poc.py", ["python3", "chat/run_poc.py", "--dry-run"]),
 )
 
@@ -74,11 +77,11 @@ def read(repo: str, path: str) -> bytes | None:
 
 
 def changed_files(commit: str) -> list[str]:
-    """Files the commit changed under TEMPLATE_PATHS (renames as delete + add)."""
+    """Files the commit changed under TEMPLATE_PATHS, less TEMPLATE_ONLY (renames as delete + add)."""
     if len(git(TEMPLATE, "rev-list", "--parents", "-n", "1", commit).split()) != 2:
         raise SystemExit(f"{commit}: only an ordinary commit with one parent can be carried")
     out = git(TEMPLATE, "diff-tree", "--no-commit-id", "--no-renames", "-r", "--name-only", commit)
-    return sorted(p for p in out.split("\n") if p and p.startswith(TEMPLATE_PATHS))
+    return sorted(p for p in out.split("\n") if p and p.startswith(TEMPLATE_PATHS) and p not in TEMPLATE_ONLY)
 
 
 def plan(repo: str, commit: str, files: list[str]) -> tuple[str, str]:

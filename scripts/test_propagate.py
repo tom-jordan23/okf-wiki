@@ -144,6 +144,14 @@ class Propagate(unittest.TestCase):
         self.assertEqual(sh(d, "git", "status", "--porcelain"), "")
         self.assertEqual(self.head("clean"), "a check that fails|clean@example.org")
 
+    def test_the_script_itself_is_not_carried(self):
+        with open(os.path.join(self.tpl, "scripts", "propagate.py"), "a") as f:
+            f.write("# changed\n")
+        self.commit = commit_all(self.tpl, "tooling only")
+        r = self.run_it(["clean"], "--apply")
+        self.assertIn("changes nothing under", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(self.repos["clean"], "scripts", "propagate.py")))
+
     def test_a_missing_repo_list_is_an_error(self):
         r = subprocess.run([sys.executable, os.path.join(self.tpl, "scripts", "propagate.py"), self.commit,
                             "--repos", os.path.join(self._tmp.name, "nope")], capture_output=True, text=True)
