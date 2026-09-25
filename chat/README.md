@@ -17,7 +17,7 @@ is the seed of the phase-4 eval fixture.
 
 | File | Role |
 |------|------|
-| `navigator.py` | Read-only `read_file` / `list_dir` / `grep` tools **scoped to the `okf/` checkout** (path-escape rejected). The reusable bundle-navigation capability — the thing ADR-0003 decision 6 says to keep packaged so it can later become an MCP server. |
+| `navigator.py` | Read-only `read_file` / `list_dir` / `grep` tools **scoped to the `okf/` checkout**: path escapes, links out of the bundle, devices and hidden paths refused; `grep` is literal, case-insensitive text, never a regex. `test_navigator.py` holds the confinement tests (`python3 chat/test_navigator.py`). The reusable bundle-navigation capability — the thing ADR-0003 decision 6 says to keep packaged so it can later become an MCP server. |
 | `gateway.py` | Provider-agnostic **OpenAI-format** chat client (stdlib `urllib`). Selects the **internal** or **external** gateway from config. The app talks only to this — never a provider SDK. |
 | `agent.py` | The tool-use loop: system prompt + navigator + gateway → answer + structured transcript. |
 | `system_prompt.md` | The integrity system prompt (cite paths, surface `status`, separate inference, never invent a source). |

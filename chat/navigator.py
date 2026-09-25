@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import os
-import re
+import stat
 
 # Hard caps so a single tool call can never flood the context window.
 _MAX_FILE_BYTES = 120_000
@@ -43,16 +43,35 @@ class Navigator:
     def _resolve(self, rel: str) -> str:
         """Resolve ``rel`` under the root, rejecting any escape.
 
-        Raises ValueError if the resulting path is outside the bundle root.
+        Raises ValueError if the resulting path is outside the bundle root, or if any
+        part of it is hidden (a dotfile or dot-directory: `.env`, `.obsidian/`, `.git/`),
+        which list_dir and grep never show either.
         """
         rel = (rel or ".").strip()
         # Reject absolute inputs outright; everything is relative to the bundle root.
         if os.path.isabs(rel):
             raise ValueError(f"path must be relative to the bundle root: {rel!r}")
+        if any(part.startswith(".") and part not in (".", "..") for part in rel.replace("\\", "/").split("/")):
+            raise ValueError(f"hidden paths are not readable: {rel!r}")
         resolved = os.path.realpath(os.path.join(self.root, rel))
-        if resolved != self.root and not resolved.startswith(self.root + os.sep):
+        if not self._inside(resolved):
             raise ValueError(f"path escapes the bundle root: {rel!r}")
         return resolved
+
+    def _inside(self, path: str) -> bool:
+        """True if ``path``, with every link followed, is the root or under it."""
+        real = os.path.realpath(path)
+        return real == self.root or real.startswith(self.root + os.sep)
+
+    def _regular_inside(self, path: str) -> bool:
+        """A regular file under the root once links are followed: not a link out, and not
+        a device, FIFO or socket (a device reports size 0 and never ends)."""
+        if not self._inside(path):
+            return False
+        try:
+            return stat.S_ISREG(os.stat(path).st_mode)
+        except OSError:
+            return False
 
     def _rel(self, absolute: str) -> str:
         """Path relative to the root, using forward slashes, for stable citations."""
@@ -81,16 +100,25 @@ class Navigator:
             if name.startswith("."):
                 continue
             full = os.path.join(target, name)
-            kind = "dir " if os.path.isdir(full) else "file"
+            # Only what can be read: no links out of the bundle, no devices or FIFOs.
+            if os.path.isdir(full):
+                if not self._inside(full):
+                    continue
+                kind = "dir "
+            elif self._regular_inside(full):
+                kind = "file"
+            else:
+                continue
             entries.append(f"{kind}  {self._rel(full)}")
         listing = "\n".join(entries) if entries else "(empty)"
         return f"{self._rel(target)}/\n{listing}"
 
     def grep(self, pattern: str, path: str = ".") -> str:
-        try:
-            rx = re.compile(pattern)
-        except re.error as e:
-            return f"error: invalid regex {pattern!r}: {e}"
+        # Literal, case-insensitive text, not a regex: a caller's regex can backtrack
+        # for minutes ((a+)+$), and Python's re has no timeout.
+        needle = (pattern or "").casefold()
+        if not needle:
+            return "error: empty search text"
         base = self._resolve(path)
         targets = []
         if os.path.isfile(base):
@@ -103,11 +131,13 @@ class Navigator:
                         targets.append(os.path.join(dirpath, fn))
         matches = []
         for tp in sorted(targets):
-            if os.path.getsize(tp) > _MAX_GREP_FILE_BYTES:
+            # os.walk lists linked files; each is opened only if it is a regular file
+            # that is really inside the bundle.
+            if not self._regular_inside(tp) or os.path.getsize(tp) > _MAX_GREP_FILE_BYTES:
                 continue
             with open(tp, encoding="utf-8", errors="replace") as f:
                 for lineno, line in enumerate(f, 1):
-                    if rx.search(line):
+                    if needle in line.casefold():
                         matches.append(f"{self._rel(tp)}:{lineno}: {line.rstrip()}")
                         if len(matches) >= _MAX_GREP_MATCHES:
                             matches.append(f"[... stopped at {_MAX_GREP_MATCHES} matches ...]")
@@ -182,15 +212,16 @@ class Navigator:
                 "function": {
                     "name": "grep",
                     "description": (
-                        "Regex-search across .md files in the bundle. Returns matching "
-                        "'path:line: text' rows. Use to locate which note discusses a term."
+                        "Search the .md files in the bundle for a piece of text (literal, "
+                        "case-insensitive; not a regex). Returns matching 'path:line: text' "
+                        "rows. Use to locate which note discusses a term."
                     ),
                     "parameters": {
                         "type": "object",
                         "properties": {
                             "pattern": {
                                 "type": "string",
-                                "description": "Python regular expression.",
+                                "description": "Text to find, matched literally and case-insensitively.",
                             },
                             "path": {
                                 "type": "string",
@@ -210,7 +241,7 @@ if __name__ == "__main__":
     nav = Navigator(os.path.join(here, os.pardir, "okf"))
     print(nav.list_dir("."))
     print("\n--- grep 'OKF requires' ---")
-    print(nav.grep(r"OKF.*requires"))
+    print(nav.grep("OKF requires"))
     print("\n--- path-escape rejected? ---")
     print(nav.dispatch("read_file", {"path": "../CLAUDE.md"}))
     print(json.dumps(nav.tool_specs()[0], indent=2)[:200])
