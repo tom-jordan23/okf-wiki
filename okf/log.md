@@ -14,6 +14,18 @@ review_by: 2027-06-15
 Newest entries first. One entry per meaningful change or decision. Keep it terse; link
 to the notes that hold the detail.
 
+## 2026-09-25 — OKF v0.2: the spec, the migration proposal, and propagation
+
+- Added the [OKF v0.2 source note](sources/okf-v0-2-spec.md), pinned to the spec's commit
+  `ad30107`. Proposed [ADR-0007](decisions/0007-adopt-okf-v0-2.md): move the integrity
+  extension onto v0.2's native `sources`, `verified`, `status` and `stale_after`. It has a
+  field-by-field mapping, four owner decisions, and one consequence to accept: agent-verified
+  notes become *machine-confirmed*.
+- `chat/navigator.py`: `grep` no longer escapes the bundle (links out, devices, regex
+  backtracking), and hidden paths are refused. It has confinement tests.
+- `scripts/propagate.py` carries a template commit to efforts started from this template, and
+  refuses any effort that changed the files locally.
+
 ## 2026-07-23 — Decision-support extension, Phases 2 & 3 (schema + agents/design)
 
 - Built Phases 2–3 of [ADR-0006](decisions/0006-decision-support-extension.md). The layer
