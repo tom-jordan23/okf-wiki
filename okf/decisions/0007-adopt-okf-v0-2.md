@@ -19,7 +19,7 @@ sources:
 
 # ADR-0007: Adopt OKF v0.2, Moving the Integrity Extension onto Its Native Fields
 
-- **Status:** proposed. The mapping is mechanical; decisions 1–4 below are the owner's to make.
+- **Status:** accepted 2026-09-25. The owner accepted all four proposals below as written.
 - **Date:** 2026-09-25
 - **Deciders:** project owner
 
@@ -50,7 +50,7 @@ it: 580 notes, excluding `index.md` and `log.md`):
 - `confidence` (high/medium/low) on every note; `credibility` and the other evidence fields
   on the 349 `source` notes
 
-## Decision (proposed)
+## Decision
 
 Move the extension onto v0.2's native fields wherever v0.2 has one, and keep as extension
 keys only what v0.2 lacks.
@@ -69,11 +69,25 @@ keys only what v0.2 lacks.
 | `source` notes' `credibility`, `source_type`, `publisher`, `url`, `published`, `accessed` | kept (extension) | see consequences |
 | body `## Sources` section | kept | harmless; v0.2 readers use the frontmatter |
 | — | `okf_version: "0.2"` in the bundle-root `index.md` | added |
+| `index.md` frontmatter (title, status, `review_by`, ...) | **none**; the bundle root keeps only `okf_version` | required by v0.2 (see below) |
+| `log.md` frontmatter | kept, with the same field mapping | v0.2 is silent on it |
+
+**Index files lose their frontmatter.** This is a requirement, not a choice. v0.2 §8 says
+"index files contain no frontmatter, with one exception: a bundle-root `index.md` MAY carry an
+`okf_version` key", and conformance (§11, rule 3) requires reserved files to follow §8. Every
+`index.md` here carries title and status frontmatter today, so none would conform. For
+`log.md`, §9 says nothing about frontmatter, so ours stays. §9's rule that date headings "MUST
+use ISO 8601 `YYYY-MM-DD` form" is read as met by headings that begin with that date
+(`## 2026-09-25 — title`). A stricter reading would move each title into its first bullet.
+
+**`validate.py` applies the rules the bundle declares.** A bundle whose root `index.md` has
+`okf_version: "0.2"` is checked against v0.2; any other bundle against v0.1. So efforts not yet
+migrated keep passing, and the declaration is the switch.
 
 Inline links to source notes stay. v0.2's footnote attribution (`[^id]` keyed to `sources[].id`)
 is optional and not part of this migration.
 
-## Decisions for the owner
+## Decisions for the owner (accepted as proposed, 2026-09-25)
 
 1. **`disputed`** (one note today). v0.2 has no such status. Proposal: `status: draft` plus an
    extension key `disputed: true`, so it reads as not ready and keeps the reason.
