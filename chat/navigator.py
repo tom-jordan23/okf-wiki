@@ -114,11 +114,24 @@ class Navigator:
         return f"{self._rel(target)}/\n{listing}"
 
     def grep(self, pattern: str, path: str = ".") -> str:
+        if not (pattern or ""):
+            return "error: empty search text"
+        matches, truncated = self.grep_matches(pattern, path)
+        rows = [f"{rel}:{lineno}: {line}" for rel, lineno, line in matches]
+        if truncated:
+            rows.append(f"[... stopped at {_MAX_GREP_MATCHES} matches ...]")
+        return "\n".join(rows) if rows else f"(no matches for {pattern!r})"
+
+    def grep_matches(self, pattern: str, path: str = ".") -> tuple[list, bool]:
+        """The search behind ``grep``, as data: ``([(rel_path, lineno, line), ...], truncated)``.
+
+        Raises ValueError for an empty pattern or a path outside the bundle.
+        """
         # Literal, case-insensitive text, not a regex: a caller's regex can backtrack
         # for minutes ((a+)+$), and Python's re has no timeout.
         needle = (pattern or "").casefold()
         if not needle:
-            return "error: empty search text"
+            raise ValueError("empty search text")
         base = self._resolve(path)
         targets = []
         if os.path.isfile(base):
@@ -138,11 +151,10 @@ class Navigator:
             with open(tp, encoding="utf-8", errors="replace") as f:
                 for lineno, line in enumerate(f, 1):
                     if needle in line.casefold():
-                        matches.append(f"{self._rel(tp)}:{lineno}: {line.rstrip()}")
+                        matches.append((self._rel(tp), lineno, line.rstrip()))
                         if len(matches) >= _MAX_GREP_MATCHES:
-                            matches.append(f"[... stopped at {_MAX_GREP_MATCHES} matches ...]")
-                            return "\n".join(matches)
-        return "\n".join(matches) if matches else f"(no matches for {pattern!r})"
+                            return matches, True
+        return matches, False
 
     # --- dispatch + schema -----------------------------------------------------------
 

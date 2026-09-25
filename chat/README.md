@@ -18,6 +18,7 @@ is the seed of the phase-4 eval fixture.
 | File | Role |
 |------|------|
 | `navigator.py` | Read-only `read_file` / `list_dir` / `grep` tools **scoped to the `okf/` checkout**: path escapes, links out of the bundle, devices and hidden paths refused; `grep` is literal, case-insensitive text, never a regex. `test_navigator.py` holds the confinement tests (`python3 chat/test_navigator.py`). The reusable bundle-navigation capability — the thing ADR-0003 decision 6 says to keep packaged so it can later become an MCP server. |
+| `mcp_server.py` | **The navigator as an MCP server** (ADR-0003 decision 6). Serves one or more bundles over stateless streamable HTTP, with both the initialize handshake and 2026-07-28, via the official MCP SDK. Five read-only tools: `bundles`, `search`, `read`, `sources`, `list`; every note arrives with `status`, `confidence`, staleness and the OKF v0.2 trust tier. Each call is logged to stdout as one JSON line (arguments and paths, never text). No auth of its own: loopback, or behind a gateway. `test_mcp_server.py` holds its tests; dependencies are hash-pinned in `mcp-requirements.txt`. |
 | `gateway.py` | Provider-agnostic **OpenAI-format** chat client (stdlib `urllib`). Selects the **internal** or **external** gateway from config. The app talks only to this — never a provider SDK. |
 | `agent.py` | The tool-use loop: system prompt + navigator + gateway → answer + structured transcript. |
 | `system_prompt.md` | The integrity system prompt (cite paths, surface `status`, separate inference, never invent a source). |
@@ -29,8 +30,23 @@ is the seed of the phase-4 eval fixture.
 | `run_voice_poc.py` | Runs the same probe set through **STT → the unchanged loop → TTS**, checks fabricated citations + decline (on `PROVENANCE`) **and** no path leaked into `SPOKEN`, and writes the spoken audio. |
 
 No third-party dependencies in the POC code itself — stdlib Python 3 only, same as
-`scripts/validate.py`. (LiteLLM, if you self-host it, runs as a **separate process**; the
+`scripts/validate.py`. The one exception is `mcp_server.py`, which needs the MCP SDK and PyYAML
+(`pip install --require-hashes -r chat/mcp-requirements.txt`); it imports the navigator,
+and the navigator imports nothing from it. (LiteLLM, if you self-host it, runs as a **separate process**; the
 POC only ever speaks HTTP to it.)
+
+## The MCP server
+
+```sh
+pip install --require-hashes -r chat/mcp-requirements.txt
+python3 chat/mcp_server.py --bundle okf-wiki=okf              # http://127.0.0.1:8000/mcp
+python3 chat/test_mcp_server.py
+```
+
+Repeat `--bundle name=path` to serve several bundles; each is confined to its own root.
+Off loopback (in a container), `--allow-host name:port` is required: it is the Host check
+against DNS rebinding. `OKF_DRIFT=<text>` changes `tools/list`, so a drift check has
+something to catch.
 
 ## The two gateway modes
 
