@@ -31,6 +31,22 @@ rules.
 
 No build step or tooling is required for the notes — it's Markdown all the way down.
 
+### Keeping efforts current with the template
+
+An effort started from this template is a copy, not a clone, so a later template fix does not
+reach it by `git pull`. `scripts/propagate.py <commit>` carries one template commit to your
+efforts. It only touches the files the commit changed under `chat/`, `scripts/`,
+`okf/templates/` and `deploy/`:
+
+- An effort that **changed** one of those files itself is refused and left alone.
+- The others get the copy, their own checks run (`validate.py`, the navigator and propagate
+  tests, and the chat dry run), and the change is committed as that repo's owner.
+- If a check fails, the copy is undone.
+- It never pushes, and without `--apply` it only reports.
+
+List your efforts, one path per line, in `~/.config/okf-wiki/derived-repos`. The list stays
+outside this repo because it names your other projects.
+
 ## Use it in Obsidian
 
 Open the **`okf/` folder itself** as your vault (so the vault equals the OKF bundle).
