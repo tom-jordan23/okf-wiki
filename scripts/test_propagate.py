@@ -144,6 +144,41 @@ class Propagate(unittest.TestCase):
         self.assertEqual(sh(d, "git", "status", "--porcelain"), "")
         self.assertEqual(self.head("clean"), "a check that fails|clean@example.org")
 
+    def test_a_repo_behind_on_an_earlier_template_version_is_updated(self):
+        # v0 is an older template version of the navigator; a repo still on it is behind, not customized.
+        d = self.repos["clean"]
+        write(os.path.join(self.tpl, "chat", "navigator.py"), "v0\n")
+        old = commit_all(self.tpl, "navigator: v0 (history)")
+        write(os.path.join(self.tpl, "chat", "navigator.py"), "v1\n")
+        commit_all(self.tpl, "navigator: back to v1")
+        write(os.path.join(self.tpl, "chat", "navigator.py"), "v2\n")
+        self.commit = commit_all(self.tpl, "navigator: v2 again")
+        write(os.path.join(d, "chat", "navigator.py"), "v0\n")
+        commit_all(d, "on an old template version")
+        r = self.run_it(["clean"], "--apply")
+        self.assertIn("clean: updated, committed", r.stdout)
+        self.assertEqual(self.text("clean", "chat/navigator.py"), "v2\n")
+        self.assertTrue(old)
+
+    def test_a_file_the_repo_removed_stays_removed(self):
+        d = self.repos["clean"]
+        os.remove(os.path.join(d, "chat", "navigator.py"))
+        commit_all(d, "we do not use the navigator")
+        r = self.run_it(["clean"], "--apply")
+        self.assertIn("kept removed: chat/navigator.py", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(d, "chat", "navigator.py")))
+        self.assertEqual(self.text("clean", "chat/new.py"), "new\n")
+
+    def test_skip_local_carries_the_rest_and_names_the_local_file(self):
+        r = self.run_it(["edited"], "--apply", "--skip-local")
+        self.assertIn("edited: updated, committed", r.stdout)
+        self.assertIn("merge by hand: chat/navigator.py", r.stdout)
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(self.text("edited", "chat/navigator.py"), "v1 with a local fix\n")
+        self.assertEqual(self.text("edited", "chat/new.py"), "new\n")
+        body = sh(self.repos["edited"], "git", "log", "-1", "--format=%b")
+        self.assertIn("Not carried, changed locally (merge by hand): chat/navigator.py", body)
+
     def test_the_script_itself_is_not_carried(self):
         with open(os.path.join(self.tpl, "scripts", "propagate.py"), "a") as f:
             f.write("# changed\n")

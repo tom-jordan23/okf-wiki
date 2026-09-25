@@ -9,9 +9,13 @@ For each derived repo, for the files the commit changed under the paths the temp
 owns (TEMPLATE_PATHS):
 
 - **up to date**: every file already matches the commit. Nothing to do.
-- **refused**: a file differs from the template's version *before* the commit, so the
-  repo changed it locally (or has uncommitted changes to it). Copying would overwrite
-  that work. The repo is left untouched; merge by hand.
+- A file equal to *any earlier* template version of itself is template content that fell
+  behind, and is updated. A file the repo removed, which existed before the commit, stays
+  removed (the repo dropped it on purpose, e.g. an optional extension).
+- **refused**: a file matches no template version, so the repo changed it locally (or has
+  uncommitted changes to it). Copying would overwrite that work. The repo is left
+  untouched; merge by hand. With --skip-local, the other files are carried and the
+  locally changed ones are named for a hand merge.
 - **updated**: the files are copied, the repo's checks run (CHECKS, each only if the
   file exists there), and on success the change is committed with the repo's own
   identity. If a check fails, the copy is undone and nothing is committed.
@@ -23,7 +27,7 @@ this public template: one path per line in ~/.config/okf-wiki/derived-repos (or
 --repos FILE). Blank lines and # comments are ignored; ~ is expanded.
 
 Usage:
-    python3 scripts/propagate.py <commit> [--apply] [--repos FILE]
+    python3 scripts/propagate.py <commit> [--apply] [--skip-local] [--repos FILE]
 
 No third-party dependencies.
 """
@@ -86,23 +90,40 @@ def changed_files(commit: str) -> list[str]:
     return sorted(p for p in out.split("\n") if p and p.startswith(TEMPLATE_PATHS) and p not in TEMPLATE_ONLY)
 
 
-def plan(repo: str, commit: str, files: list[str]) -> tuple[str, str]:
-    """('up to date' | 'refused' | 'update', reason)."""
+def template_versions(commit: str, path: str) -> set[bytes]:
+    """Every version of `path` the template has had, up to and including the parent of `commit`."""
+    out = git(TEMPLATE, "log", "--format=%H", f"{commit}^", "--", path, check=False).split()
+    return {b for b in (blob(c, path) for c in out) if b is not None}
+
+
+def plan(repo: str, commit: str, files: list[str], skip_local: bool = False):
+    """(state, reason, files to copy, locally changed files).
+    state: 'up to date' | 'refused' | 'update'."""
     if not os.path.isdir(os.path.join(repo, ".git")):
-        return "refused", "not a git repository"
+        return "refused", "not a git repository", [], []
     dirty = git(repo, "status", "--porcelain", "--", *files).strip()
     if dirty:
-        return "refused", f"uncommitted changes: {dirty.splitlines()[0].strip()}"
-    if all(read(repo, f) == blob(commit, f) for f in files):
-        return "up to date", ""
+        return "refused", f"uncommitted changes: {dirty.splitlines()[0].strip()}", [], []
+    carry, local, removed = [], [], []
     for f in files:
-        before, now = blob(f"{commit}^", f), read(repo, f)
-        if now != before and now != blob(commit, f):
-            return "refused", f"{f} was changed locally (it matches neither side of the commit)"
-    return "update", ""
+        now, after = read(repo, f), blob(commit, f)
+        if now == after:
+            continue
+        if now is None and blob(f"{commit}^", f) is not None:
+            removed.append(f)  # the repo dropped it; do not bring it back
+        elif now is None or now in template_versions(commit, f):
+            carry.append(f)
+        else:
+            local.append(f)
+    note = f"kept removed: {', '.join(removed)}" if removed else ""
+    if local and not skip_local:
+        return "refused", f"{local[0]} was changed locally (it matches no template version)", [], local
+    if not carry:
+        return "up to date", note, [], local
+    return "update", note, carry, local
 
 
-def apply(repo: str, commit: str, files: list[str], subject: str) -> str:
+def apply(repo: str, commit: str, files: list[str], subject: str, local: list[str] = ()) -> str:
     """Copy, check, commit. Returns the new commit's short hash; undoes the copy on failure."""
     for f in files:
         data, p = blob(commit, f), os.path.join(repo, f)
@@ -117,7 +138,7 @@ def apply(repo: str, commit: str, files: list[str], subject: str) -> str:
         if os.path.isfile(os.path.join(repo, script)):
             r = subprocess.run(cmd, cwd=repo, capture_output=True, timeout=300)
             if r.returncode != 0:
-                undo(repo, commit, files)
+                undo(repo, files)
                 tail = (r.stdout + r.stderr).decode(errors="replace").strip().splitlines()[-3:]
                 raise RuntimeError(f"check failed, copy undone: {' '.join(cmd)}: {' | '.join(tail)}")
     email = git(repo, "config", "user.email", check=False).strip() or git(repo, "log", "-1", "--format=%ae").strip()
@@ -127,23 +148,23 @@ def apply(repo: str, commit: str, files: list[str], subject: str) -> str:
     git(repo, "add", "-A", "--", *files)
     short = git(TEMPLATE, "rev-parse", "--short", commit).strip()
     msg = f"{subject} (from okf-wiki {short})\n\nCarried by okf-wiki scripts/propagate.py from {git(TEMPLATE, 'rev-parse', commit).strip()}.\n"
+    if local:
+        msg += f"Not carried, changed locally (merge by hand): {', '.join(local)}\n"
     r = subprocess.run(["git", "-C", repo, "commit", "-q", "-m", msg, "--", *files], env=env, capture_output=True)
     if r.returncode != 0:
         raise RuntimeError(f"commit failed: {r.stderr.decode().strip()}")
     return git(repo, "rev-parse", "--short", "HEAD").strip()
 
 
-def undo(repo: str, commit: str, files: list[str]) -> None:
-    """Put every file back as it was before the copy (the pre-commit template version,
-    which plan() proved the repo had, or absent)."""
+def undo(repo: str, files: list[str]) -> None:
+    """Put every copied file back as the repo's last commit has it (plan() proved the
+    working tree was clean for them), or remove it if the repo did not have it."""
     for f in files:
-        data, p = blob(f"{commit}^", f), os.path.join(repo, f)
-        if data is None:
-            if os.path.lexists(p):
-                os.remove(p)
-        else:
-            with open(p, "wb") as fh:
-                fh.write(data)
+        p = os.path.join(repo, f)
+        if git(repo, "ls-files", "--error-unmatch", "--", f, check=False).strip():
+            git(repo, "checkout", "-q", "HEAD", "--", f)
+        elif os.path.lexists(p):
+            os.remove(p)
     git(repo, "reset", "-q", "--", *files, check=False)
 
 
@@ -151,6 +172,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("commit")
     ap.add_argument("--apply", action="store_true", help="copy, check and commit (default: report only)")
+    ap.add_argument("--skip-local", action="store_true",
+                    help="carry the other files when some were changed locally, naming those for a hand merge")
     ap.add_argument("--repos", default=DEFAULT_REPOS, help=f"file listing derived repos (default {DEFAULT_REPOS})")
     a = ap.parse_args()
     commit = git(TEMPLATE, "rev-parse", "--verify", f"{a.commit}^{{commit}}").strip()
@@ -168,10 +191,14 @@ def main() -> int:
     failed = 0
     for repo in repos:
         name = os.path.basename(os.path.normpath(repo))
-        state, why = plan(repo, commit, files)
+        state, why, carry, local = plan(repo, commit, files, a.skip_local)
+        if local and state != "refused":
+            failed += 1
+            why = "; ".join(x for x in (why, f"merge by hand: {', '.join(local)}") if x)
         if state == "update" and a.apply:
             try:
-                print(f"  {name}: updated, committed {apply(repo, commit, files, subject)}")
+                print(f"  {name}: updated, committed {apply(repo, commit, carry, subject, local)}"
+                      + (f"; {why}" if why else ""))
             except (RuntimeError, subprocess.TimeoutExpired) as e:
                 failed += 1
                 print(f"  {name}: NOT updated: {e}")
