@@ -98,6 +98,15 @@ class Validate(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn(": title", out)
 
+    def test_an_unquoted_colon_in_a_value_is_an_error_and_a_quoted_one_is_not(self):
+        rc, out = self.v02(**{"concepts/a.md": GOOD.replace("title: A note", "title: Lessons: what works")})
+        self.assertEqual(rc, 1)
+        self.assertIn("`title` holds an unquoted ': '", out)
+        rc, out = self.v02(**{"concepts/a.md": GOOD.replace("title: A note", 'title: "Lessons: what works"')})
+        self.assertEqual(rc, 0, out)
+        rc, out = self.v02(**{"concepts/a.md": GOOD.replace("title: A note", "title: A note\nresource:   # OKF: a URL")})
+        self.assertEqual(rc, 0, out)
+
     # --- §5 families (warnings, so the exit code stays 0)
 
     def test_a_v01_status_is_flagged(self):

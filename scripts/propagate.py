@@ -48,6 +48,7 @@ CHECKS = (
     # A stricter validator must not land in a repo whose bundle it would reject.
     ("scripts/validate.py", ["python3", "scripts/validate.py"]),
     ("scripts/test_validate.py", ["python3", "scripts/test_validate.py"]),
+    ("scripts/test_migrate_okf_v02.py", ["python3", "scripts/test_migrate_okf_v02.py"]),
     ("chat/test_navigator.py", ["python3", "chat/test_navigator.py"]),
     ("chat/run_poc.py", ["python3", "chat/run_poc.py", "--dry-run"]),
 )

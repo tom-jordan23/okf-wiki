@@ -261,6 +261,14 @@ def main() -> int:
             errors.append(f"{path}: no parseable YAML frontmatter block")
             continue
 
+        # --- v0.2 rule 1, the common way to break it: `title: A: B` is not valid YAML ---
+        if v02:
+            for k, v in re.findall(r"(?m)^([A-Za-z_][\w-]*):[ \t]+(.*)$", fm):
+                v = re.sub(r"(^|\s+)#.*$", "", v).strip()  # a comment is not the value
+                if v and v[0] not in "\"'[{|>&*!" and ": " in v:
+                    errors.append(f"{path}: `{k}` holds an unquoted ': ', so the frontmatter is not "
+                                  f"parseable YAML; quote the value")
+
         type_val = scalar(fm, "type")
         has_type = bool(type_val)
 
@@ -354,10 +362,10 @@ def check_v02(path: str, fm: str, reserved: bool, status: str | None, now: dt.da
             continue
         if not ACTOR.match(e.get("by", "")):
             out.append(f"{path}: `verified` by {e.get('by')!r} is not an actor (human:<id>, process:<id>, <producer>/<version>)")
-        if not INSTANT.match(e.get("at", "")):
+        if "YYYY" not in e.get("at", "") and not INSTANT.match(e.get("at", "")):
             out.append(f"{path}: `verified` at {e.get('at')!r} is not an ISO 8601 instant with an offset")
     stale_after = scalar(fm, "stale_after")
-    if stale_after:
+    if stale_after and "YYYY" not in stale_after:  # templates carry a placeholder
         stale_after = stale_after.split("#")[0].strip()
         if not INSTANT.match(stale_after):
             out.append(f"{path}: `stale_after: {stale_after}` is not an ISO 8601 instant with an offset")
