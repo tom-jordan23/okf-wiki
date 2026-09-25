@@ -1,21 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: runbook
 title: "Stand Up the Leadership-Chat Proof of Concept (Phase 1)"
 description: How to prove the provider-agnostic agentic-navigation loop answers from the bundle while preserving the integrity chain, before any UI or hosting.
 tags: [runbook, interface, poc]
 timestamp: 2026-07-06
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-06
-last_verified:
-verified_by:
-review_by: 2027-01-06
+stale_after: 2027-01-06T00:00:00Z
 sources:
-  - ../decisions/0003-leadership-chat-interface.md
-  - ../sources/0003-claude-agent-sdk.md
-  - ../sources/0002-litellm.md
+  - {id: 0003-leadership-chat-interface, resource: ../decisions/0003-leadership-chat-interface.md}
+  - {id: 0003-claude-agent-sdk, resource: ../sources/0003-claude-agent-sdk.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
 ---
 
 # Stand Up the Leadership-Chat Proof of Concept (Phase 1)

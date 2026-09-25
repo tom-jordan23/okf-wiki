@@ -22,8 +22,8 @@ leaned on. This is the opposite bet — fewer notes, each one traceable.
 - Every edit is kept automatically: who changed what, when, and why — nothing is silently overwritten
 
 Notes:
-The label card is YAML frontmatter; OKF v0.1 (published by Google Cloud, 2026-06-12) requires
-only that it parses and that it names a type. Reserved files index.md and log.md carry the
+The label card is YAML frontmatter; OKF v0.2 (Google Cloud) requires only that it parses and
+that it names a type, and specifies the provenance, verification and re-check fields we use. Reserved files index.md and log.md carry the
 directory map and the dated change history.
 
 Note types in use: concept, decision (ADR), architecture, runbook, source — plus an optional
@@ -39,9 +39,9 @@ nobody needs to hear the word git.
 > The rule that makes this worth having: if a note asserts something, it names its evidence.
 
 - **Cite, or it stays a draft.** A note that makes claims lists its sources.
-- **Status is honest** — draft / verified / disputed / stale. "Verified" means a human actually checked the sources against the claims.
+- **Verification is honest, and says who.** Each check of the sources against the claims is recorded with who did it: a person, or an AI agent. Only a person's check counts as human-reviewed.
 - **Claims link to the specific source**, not to a vague bibliography at the end.
-- **Every note carries a re-check date.** Past it, the note is marked stale until someone re-reads it.
+- **Every note carries a re-check date.** Past it, the note is stale until someone re-reads it.
 - **Nothing is invented.** A named gap beats a confident guess.
 
 Notes:

@@ -1,18 +1,18 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: source
 title: "Claude Agent SDK"
 description: Anthropic's Python/TypeScript library that runs the Claude Code agent loop in-process, with built-in file-navigation tools and tool-scoping.
 tags: [source, llm, agent, sdk, anthropic]
 timestamp: 2026-07-05
 resource: https://code.claude.com/docs/en/agent-sdk/overview
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-07-05
-last_verified: 2026-07-05
-verified_by: claude
-review_by: 2027-01-05
+verified:
+  - {by: "claude/unrecorded", at: 2026-07-05T00:00:00Z}
+stale_after: 2027-01-05T00:00:00Z
 # --- source evidence fields ---
 source_type: web
 author: Anthropic

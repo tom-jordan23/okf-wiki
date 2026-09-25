@@ -1,21 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Leadership chat interface over the knowledge bundle"
 description: A simple hosted web chat that answers from the bundle via provider-agnostic agentic navigation, preserves note-level provenance, and routes through a gateway for cost control and institutionally-approved-model portability.
 tags: [adr, interface, rag, llm]
 timestamp: 2026-07-05
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-05
-last_verified:
-verified_by:
-review_by: 2027-01-05
+stale_after: 2027-01-05T00:00:00Z
 sources:
-  - ../sources/okf-v0-1-spec.md
-  - ../sources/0002-litellm.md
-  - ../sources/0003-claude-agent-sdk.md
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
+  - {id: 0003-claude-agent-sdk, resource: ../sources/0003-claude-agent-sdk.md}
 ---
 
 # ADR-0003: Leadership Chat Interface over the Knowledge Bundle

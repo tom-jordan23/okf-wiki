@@ -1,13 +1,3 @@
----
-# Reserved OKF file (index.md): directory listing — no `type`.
-title: Gates Register
-description: Decision gates — what must be true before the effort proceeds. Append-only.
-tags: [meta, index, decision-support]
-timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
-status: verified
-review_by: 2027-06-15
----
 
 # Gates (decision-gate register)
 

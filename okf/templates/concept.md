@@ -1,17 +1,17 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: concept
 title: ""
 description: ""
 tags: []
-timestamp: YYYY-MM-DD
-# --- integrity extension (NOT part of OKF) ---
+generated: {by: "<you>", at: YYYY-MM-DDT00:00:00Z}   # who wrote it: human:<id>, or claude/<model id>
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: low
 created: YYYY-MM-DD
-last_verified:
-verified_by:
-review_by: YYYY-MM-DD
+# verified:                 # add an entry only after actually checking the sources:
+#   - {by: "<you>", at: YYYY-MM-DDT00:00:00Z, scope: "what you checked"}
+stale_after: YYYY-MM-DDT00:00:00Z
 sources: []
 ---
 

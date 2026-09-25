@@ -1,18 +1,16 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: source
 title: "[EXAMPLE] Keeping a Lab Notebook"
 description: An illustrative source note, intentionally left unverified.
 tags: [source, example]
 timestamp: 2026-06-15
 resource:
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: low
 created: 2026-06-15
-last_verified:
-verified_by:
-review_by: 2027-06-15
+stale_after: 2027-06-15T00:00:00Z
 # --- source evidence fields ---
 source_type: book
 author:

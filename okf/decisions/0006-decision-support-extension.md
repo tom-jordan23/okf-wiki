@@ -1,17 +1,15 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Adopt a decision-support extension to the base template"
 description: Add decision-support note types, a presentation tier, and a methodology doc, extending OKF rather than forking to prose registers.
 tags: [adr, decision-support, roadmap]
 timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-23
-last_verified:
-verified_by:
-review_by: 2027-01-23
+stale_after: 2027-01-23T00:00:00Z
 sources: []
 ---
 

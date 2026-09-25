@@ -1,17 +1,17 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: option              # decision-support type (extension); one evaluated option per note
 title: ""
 description: ""
 tags: [option, decision-support]
-timestamp: YYYY-MM-DD
-# --- integrity extension (NOT part of OKF) ---
+generated: {by: "<you>", at: YYYY-MM-DDT00:00:00Z}   # who wrote it: human:<id>, or claude/<model id>
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: low           # rates FEASIBILITY (does the mechanism work?), not desirability
 created: YYYY-MM-DD
-last_verified:
-verified_by:
-review_by: YYYY-MM-DD
+# verified:                 # add an entry only after actually checking the sources:
+#   - {by: "<you>", at: YYYY-MM-DDT00:00:00Z, scope: "what you checked"}
+stale_after: YYYY-MM-DDT00:00:00Z
 sources: []
 # --- decision-support fields ---
 id: OPT-N                 # stable cross-reference handle (OKF identity is still the path)

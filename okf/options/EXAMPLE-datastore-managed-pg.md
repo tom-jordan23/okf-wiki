@@ -1,17 +1,15 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: option
 title: "EXAMPLE: Managed Postgres"
 description: Deletable worked option — rent a managed SQL database from the cloud provider.
 tags: [option, decision-support, example]
 timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: low
 created: 2026-07-23
-last_verified:
-verified_by:
-review_by: 2027-01-23
+stale_after: 2027-01-23T00:00:00Z
 sources: []
 # --- decision-support fields ---
 id: OPT-1

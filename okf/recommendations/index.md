@@ -1,13 +1,3 @@
----
-# Reserved OKF file (index.md): directory listing — no `type`.
-title: Recommendations Index
-description: Phased recommendations, framed for reaction not decision.
-tags: [meta, index, decision-support]
-timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
-status: verified
-review_by: 2027-06-15
----
 
 # Recommendations
 

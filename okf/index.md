@@ -1,12 +1,5 @@
 ---
-# Reserved OKF file (index.md): directory listing — no `type`.
-title: Knowledge Base Index
-description: Hand-maintained map of this OKF bundle.
-tags: [meta, index]
-timestamp: 2026-06-15
-# --- integrity extension (NOT part of OKF) ---
-status: verified
-review_by: 2027-06-15
+okf_version: "0.2"
 ---
 
 # Knowledge Base Index
@@ -18,9 +11,9 @@ retire a note. Start here; follow the links.
 
 - The operating manual is `CLAUDE.md` at the repo root (outside the bundle) — read it
   for the OKF alignment and integrity rules.
-- This bundle is an [OKF v0.1](sources/okf-v0-1-spec.md) directory of Markdown files;
-  every non-reserved note carries a non-empty `type`.
-- Every claim-bearing note cites `sources:` and carries an honest `status`.
+- This bundle is an [OKF v0.2](sources/okf-v0-2-spec.md) directory of Markdown files;
+  every non-reserved note carries a non-empty `type`, and index files carry no frontmatter.
+- Every claim-bearing note cites `sources:`, and a `verified` entry names who checked it.
 - The [frontmatter schema](templates/frontmatter.md) lists every field (OKF + our
   integrity extension).
 - The [log](log.md) records what changed and why.

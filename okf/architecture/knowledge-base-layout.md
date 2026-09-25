@@ -1,19 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: architecture
 title: "Knowledge Base Layout"
 description: The OKF bundle's folders, note types, reserved files, and cross-linking.
 tags: [architecture, meta, okf]
 timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-06-15
-last_verified: 2026-07-23
-verified_by: claude
-review_by: 2026-12-15
+verified:
+  - {by: "claude/unrecorded", at: 2026-07-23T00:00:00Z}
+stale_after: 2026-12-15T00:00:00Z
 sources:
-  - ../sources/okf-v0-1-spec.md
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # Knowledge Base Layout

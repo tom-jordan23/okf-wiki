@@ -41,5 +41,5 @@ are in `okf/templates/frontmatter.md`.
 ## Before you hand off
 
 Run `python3 scripts/validate.py` and clear every warning your notes introduced. Leave the
-note `draft` until `ds-checker` (and any review lenses) have signed off — only then does a
-human, or an explicit verification, move it to `verified`.
+note `draft`, with no `verified` entry, until `ds-checker` (and any review lenses) have
+signed off. Only a check actually performed adds a `verified` entry, naming who did it.

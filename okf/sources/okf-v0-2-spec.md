@@ -1,18 +1,18 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: source
 title: "Open Knowledge Format (OKF) v0.2"
 description: The current OKF spec; supersedes v0.1 and adds provenance, trust and lifecycle frontmatter families.
 tags: [source, okf, standard]
 timestamp: 2026-09-25
 resource: https://github.com/GoogleCloudPlatform/open-knowledge-format/blob/ad30107c31c06aec8a7d5636e0d1058118604e6f/SPEC.md
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-09-25
-last_verified: 2026-09-25
-verified_by: claude (read SPEC.md at ad30107 directly; §4, §5, §6, §7, §11, §12, §13)
-review_by: 2027-03-25
+verified:
+  - {by: "claude/claude-opus-5-5", at: 2026-09-25T00:00:00Z, scope: "read SPEC.md at ad30107 directly; §4, §5, §6, §7, §11, §12, §13"}
+stale_after: 2027-03-25T00:00:00Z
 # --- source evidence fields ---
 source_type: standard
 author: "Google Cloud (GoogleCloudPlatform/open-knowledge-format)"

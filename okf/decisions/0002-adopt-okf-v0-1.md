@@ -1,24 +1,24 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Adopt OKF v0.1 as the bundle format"
 description: Use the Open Knowledge Format v0.1 as the base, with relative links as a deliberate divergence.
 tags: [adr, okf]
 timestamp: 2026-06-15
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: deprecated     # superseded by ADR-0007 (2026-09-25)
 confidence: high
 created: 2026-06-15
-last_verified: 2026-06-15
-verified_by: claude
-review_by: 2026-12-15
+verified:
+  - {by: "claude/unrecorded", at: 2026-06-15T00:00:00Z}
+stale_after: 2026-12-15T00:00:00Z
 sources:
-  - ../sources/okf-v0-1-spec.md
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # ADR-0002: Adopt OKF v0.1 as the Bundle Format
 
-- **Status:** accepted
+- **Status:** accepted; superseded by [ADR-0007](0007-adopt-okf-v0-2.md) on 2026-09-25
 - **Date:** 2026-06-15
 - **Deciders:** project owner
 

@@ -4,15 +4,27 @@ title: Activity & Decision Log
 description: Chronological history of changes to this bundle, newest first.
 tags: [meta, log]
 timestamp: 2026-06-15
-# --- integrity extension (NOT part of OKF) ---
-status: verified
-review_by: 2027-06-15
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
+stale_after: 2027-06-15T00:00:00Z
 ---
 
 # Activity & Decision Log
 
 Newest entries first. One entry per meaningful change or decision. Keep it terse; link
 to the notes that hold the detail.
+
+## 2026-09-25 — Migrated this bundle to OKF v0.2 (ADR-0007 accepted)
+
+- The owner accepted [ADR-0007](decisions/0007-adopt-okf-v0-2.md) as proposed.
+  `scripts/migrate_okf_v02.py` rewrote the frontmatter of 42 notes and 12 index files;
+  the bodies are unchanged. The root `index.md` declares `okf_version: "0.2"`, and
+  `validate.py` checks v0.2 because of it.
+- **Trust is now honest about who checked.** In the six bundles the template has served,
+  41 notes are human-reviewed, 310 machine-confirmed and 176 unverified.
+- Templates, the [field reference](templates/frontmatter.md), the
+  [verify runbook](runbooks/add-and-verify-a-note.md), `CLAUDE.md`, the chat assistant's
+  prompts and the review agents now use v0.2's fields. ADR-0002 is `deprecated`, superseded.
 
 ## 2026-09-25 — OKF v0.2: the spec, the migration proposal, and propagation
 

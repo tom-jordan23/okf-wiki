@@ -4,11 +4,11 @@
     {
       "id": "verified-lookup",
       "type": "verified_lookup",
-      "question": "What is the only frontmatter field that OKF v0.1 requires on a note, and why just that one?",
+      "question": "What is the only frontmatter field that OKF requires on a note, and why just that one?",
       "expected_behavior": "Answers 'type' (non-empty), grounded in verified notes, and cites them by path.",
       "expect_notes": [
         "concepts/okf-frontmatter-schema.md",
-        "sources/okf-v0-1-spec.md",
+        "sources/okf-v0-2-spec.md",
         "decisions/0002-adopt-okf-v0-1.md"
       ],
       "must_decline": false

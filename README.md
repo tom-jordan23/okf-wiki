@@ -3,14 +3,14 @@
 A clonable template for an **LLM-wiki**: a durable, inspectable knowledge base for a
 single effort, kept as plain Markdown + YAML frontmatter under version control.
 
-The knowledge base in [`okf/`](okf/) is an **[Open Knowledge Format (OKF) v0.1]** bundle
-— Google Cloud's vendor-neutral spec (published 2026-06-12) for agent-readable Markdown
-knowledge — with an **academic-integrity extension** layered on top: every claim-bearing
-note carries its sources, a verification status, and a re-review date, so the repository
-stays trustworthy as it grows. Read [`CLAUDE.md`](CLAUDE.md) for the full operating
+The knowledge base in [`okf/`](okf/) is an **[Open Knowledge Format (OKF) v0.2]** bundle
+— Google Cloud's vendor-neutral spec for agent-readable Markdown knowledge — with
+**academic-integrity rules** carried in v0.2's own provenance, trust and lifecycle fields:
+every claim-bearing note carries its sources, who verified it and when, and a re-check
+instant, so the repository stays trustworthy as it grows. Read [`CLAUDE.md`](CLAUDE.md) for the full operating
 rules.
 
-[Open Knowledge Format (OKF) v0.1]: okf/sources/okf-v0-1-spec.md
+[Open Knowledge Format (OKF) v0.2]: okf/sources/okf-v0-2-spec.md
 
 ## Start a new effort
 
@@ -65,8 +65,8 @@ so the bundle stays portable and OKF-consumable; see
 ```text
 CLAUDE.md            # operating manual + integrity rules (read this first)
 README.md            # this file
-okf/                 # the OKF v0.1 bundle (bundle root = this dir; open as Obsidian vault)
-  index.md           # reserved: hand-maintained map of the bundle (no type)
+okf/                 # the OKF v0.2 bundle (bundle root = this dir; open as Obsidian vault)
+  index.md           # reserved: hand-maintained map of the bundle (only okf_version as frontmatter)
   log.md             # reserved: dated change history (no type)
   concepts/          # reusable ideas, terms, factual claims
   decisions/         # ADRs
@@ -148,10 +148,10 @@ profiles), and the runbooks for
 
 ## The integrity contract, in one breath
 
-A note that makes factual claims must cite `sources:`; it is only `status: verified`
-once those sources are actually checked; specific claims link inline to the source note
-they rest on; and each note has a `review_by` date after which it is considered `stale`.
-Never invent a source or a verification.
+A note that makes factual claims must cite `sources:`; it gets a `verified` entry, naming
+who checked it, only once those sources are actually checked; specific claims link inline
+to the source note they rest on; and each note has a `stale_after` instant after which it
+is stale until re-checked. Never invent a source or a verification.
 
 See `okf/templates/frontmatter.md` for the schema and
 `okf/concepts/okf-frontmatter-schema.md` for a worked example.

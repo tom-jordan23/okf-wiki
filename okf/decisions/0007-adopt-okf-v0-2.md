@@ -1,20 +1,20 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Adopt OKF v0.2, moving the integrity extension onto its native fields"
 description: Migrate the template and its efforts to OKF v0.2; the mapping from our extension fields, and the choices it needs.
 tags: [adr, okf, integrity, migration]
 timestamp: 2026-09-25
-# --- integrity extension (NOT part of OKF) ---
-status: draft
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-09-25
-last_verified:
-verified_by:
-review_by: 2026-12-25
+verified:
+  - {by: "claude/claude-opus-5-5", at: 2026-09-25T00:00:00Z, scope: "spec citations against SPEC.md at ad30107; counts from the 2026-09-25 inventory of the six bundles"}
+stale_after: 2026-12-25T00:00:00Z
 sources:
-  - ../sources/okf-v0-2-spec.md
-  - ../sources/okf-v0-1-spec.md
+  - {id: okf-v0-2-spec, resource: ../sources/okf-v0-2-spec.md}
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # ADR-0007: Adopt OKF v0.2, Moving the Integrity Extension onto Its Native Fields

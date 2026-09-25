@@ -1,50 +1,56 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: concept
 title: "OKF-Compatible Frontmatter Schema"
-description: The OKF v0.1 fields plus our integrity extension, and why each exists.
+description: The OKF v0.2 fields, which carry our integrity rules, plus our few extension keys, and why each exists.
 tags: [meta, schema, okf]
-timestamp: 2026-06-15
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+timestamp: 2026-09-25
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-06-15
-last_verified: 2026-06-15
-verified_by: claude
-review_by: 2026-12-15
+verified:
+  - {by: "claude/claude-opus-5-5", at: 2026-09-25T00:00:00Z, scope: "the Claims against SPEC.md at ad30107 (§4.1, §5, §8, §11)"}
+stale_after: 2027-03-25T00:00:00Z
 sources:
-  - ../sources/okf-v0-1-spec.md
+  - {id: okf-v0-2-spec, resource: ../sources/okf-v0-2-spec.md}
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # OKF-Compatible Frontmatter Schema
 
-> Every note opens with a YAML frontmatter block: the OKF v0.1 core plus our
-> integrity extension.
+> Every note opens with a YAML frontmatter block: OKF v0.2's fields, which now carry our
+> integrity rules, plus a few extension keys of ours.
 
 ## Summary
 
 The schema has two layers:
 
-- **OKF v0.1 core** — `type` (the only required field), plus optional `title`,
-  `description`, `resource`, `tags`, `timestamp`. These come from the
-  [OKF spec](../sources/okf-v0-1-spec.md).
-- **Integrity extension (ours, not OKF)** — `status`, `confidence`, `created`,
-  `last_verified`, `verified_by`, `review_by`, `sources`. OKF explicitly permits such
-  custom extension keys, so adding them keeps the bundle conformant.
+- **OKF v0.2** — `type` (the only required field), the optional `title`, `description`,
+  `resource`, `tags`, and the provenance, trust and lifecycle families: `sources`,
+  `generated`, `verified`, `status`, `stale_after`. These come from the
+  [OKF v0.2 spec](../sources/okf-v0-2-spec.md). Under v0.1 this template carried the same
+  ideas as its own extension keys; [ADR-0007](../decisions/0007-adopt-okf-v0-2.md) maps them.
+- **Extension keys (ours, not OKF)** — `confidence`, `created`, `disputed`, the `scope` in a
+  `verified` entry, and the source-evidence fields. OKF permits extension keys, so the
+  bundle stays conformant.
 
 The full field-by-field table lives in [the field reference](../templates/frontmatter.md).
 
 ## Claims
 
-- **OKF v0.1 requires exactly one frontmatter field, `type`, and permits arbitrary
-  extension keys.** This is what makes our integrity fields legal without breaking
-  conformance. [OKF spec](../sources/okf-v0-1-spec.md)
-- **Reserved files `index.md` and `log.md` are exempt from the `type` requirement** and
-  must not be concept documents — which is why they carry no `type`.
-  [OKF spec](../sources/okf-v0-1-spec.md)
-- A note's `status` must reflect reality: `verified` is only valid once the listed
-  `sources` have been checked against the note's claims. *(This is a convention of this
-  template, defined in `CLAUDE.md` — self-sourced.)*
+- **OKF v0.2, like v0.1, requires exactly one frontmatter field, `type`; consumers must not
+  reject unknown keys.** That is what keeps our extension keys legal.
+  [OKF v0.2 spec](../sources/okf-v0-2-spec.md) (§4.1, §11)
+- **Reserved files `index.md` and `log.md` are not concept documents and carry no `type`;
+  an `index.md` carries no frontmatter at all**, except `okf_version` at the bundle root.
+  [OKF v0.2 spec](../sources/okf-v0-2-spec.md) (§8, §12)
+- **Trust is derived from `verified`:** no entry is *unverified*, only agent or process
+  entries are *machine-confirmed*, any `human:` entry is *human-reviewed*.
+  [OKF v0.2 spec](../sources/okf-v0-2-spec.md) (§5.3)
+- A `verified` entry is only valid once the listed `sources` have been checked against
+  the note's claims, and its `by` must name who checked. *(A convention of this template,
+  defined in `CLAUDE.md` — self-sourced.)*
 
 ## Notes
 

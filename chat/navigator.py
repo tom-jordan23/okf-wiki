@@ -192,7 +192,7 @@ class Navigator:
                     "name": "read_file",
                     "description": (
                         "Read one note's full text, including its YAML frontmatter "
-                        "(type, status, sources, review_by, ...). Cite the note by this "
+                        "(type, status, verified, stale_after, sources, ...). Cite the note by this "
                         "bundle-relative path."
                     ),
                     "parameters": {

@@ -1,18 +1,18 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: source
 title: ""
 description: ""
 tags: [source]
-timestamp: YYYY-MM-DD
+generated: {by: "<you>", at: YYYY-MM-DDT00:00:00Z}   # who wrote it: human:<id>, or claude/<model id>
 resource:                  # OKF: the cited work's URL/identifier
-# --- integrity extension (NOT part of OKF) ---
-status: draft              # promote to verified only after you have read the source
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: draft              # stable once written; verification is a `verified` entry, not a status
 confidence: low
 created: YYYY-MM-DD
-last_verified:
-verified_by:
-review_by: YYYY-MM-DD
+# verified:                 # add an entry only after actually checking the sources:
+#   - {by: "<you>", at: YYYY-MM-DDT00:00:00Z, scope: "what you checked"}
+stale_after: YYYY-MM-DDT00:00:00Z
 # --- source evidence fields ---
 source_type: web | paper | book | interview | dataset | internal-doc | standard
 author:

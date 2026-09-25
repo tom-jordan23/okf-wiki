@@ -1,21 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Self-deployable environment with a trust-aware bootstrap"
 description: Package the whole effort — dataset, gateway, and the chat/voice interface — as a single Compose-first environment (Helm later) with two egress profiles (fully local no-egress, or approved-hosted BYO-key) chosen by an interactive bootstrap that records which datasets are trusted, the data-sensitivity posture, and who counts as leadership.
 tags: [adr, deployment, infrastructure, docker, integrity]
 timestamp: 2026-07-13
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-13
-last_verified:
-verified_by:
-review_by: 2027-01-13
+stale_after: 2027-01-13T00:00:00Z
 sources:
-  - ../decisions/0003-leadership-chat-interface.md
-  - ../decisions/0004-voice-interface.md
-  - ../sources/0002-litellm.md
+  - {id: 0003-leadership-chat-interface, resource: ../decisions/0003-leadership-chat-interface.md}
+  - {id: 0004-voice-interface, resource: ../decisions/0004-voice-interface.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
 ---
 
 # ADR-0005: Self-deployable environment with a trust-aware bootstrap

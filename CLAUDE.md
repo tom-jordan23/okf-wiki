@@ -5,17 +5,18 @@
 This is an **LLM-wiki**: a durable, inspectable knowledge base for a single effort,
 kept as plain Markdown with YAML frontmatter under version control.
 
-The knowledge base in `okf/` is an **[Open Knowledge Format (OKF) v0.1]** bundle — the
-vendor-neutral spec Google Cloud published on 2026-06-12 for representing knowledge as
-a directory of Markdown files that agents can read and exchange without translation. On
-top of OKF's minimal core we add an **academic-integrity extension** so that every
-claim carries its provenance and verification state.
+The knowledge base in `okf/` is an **[Open Knowledge Format (OKF) v0.2]** bundle. OKF is
+the vendor-neutral spec from Google Cloud for representing knowledge as a directory of
+Markdown files that agents can read and exchange without translation. v0.2's provenance,
+trust and lifecycle fields (`sources`, `verified`, `status`, `stale_after`) carry our
+**academic-integrity rules**, so every claim carries its provenance and verification state
+in a form any OKF v0.2 tool reads.
 
 This repo is itself a **clonable template**. To start a new effort: clone it, rewrite
 the "Project" section below, empty the worked examples in `okf/*/` (keep the reserved
 `index.md` files and `templates/`), and start writing notes.
 
-[Open Knowledge Format (OKF) v0.1]: okf/sources/okf-v0-1-spec.md
+[Open Knowledge Format (OKF) v0.2]: okf/sources/okf-v0-2-spec.md
 
 ## Claude's role
 
@@ -27,8 +28,9 @@ You maintain the wiki **when explicitly asked**, not automatically on every chan
 
 ## OKF alignment (the base format)
 
-The `okf/` directory is the **OKF bundle**; the bundle root is `okf/` itself. OKF v0.1
-requires exactly three things for conformance:
+The `okf/` directory is the **OKF bundle**; the bundle root is `okf/` itself, and its
+`index.md` declares `okf_version: "0.2"`. OKF v0.2 requires exactly three things for
+conformance:
 
 1. Every **non-reserved** `.md` file in the bundle has a parseable YAML frontmatter
    block.
@@ -36,38 +38,50 @@ requires exactly three things for conformance:
    field OKF requires.)
 3. The **reserved filenames** `index.md` (directory listing / progressive disclosure)
    and `log.md` (chronological change history) follow their prescribed role and are
-   **not** used as concept documents.
+   **not** used as concept documents. **An `index.md` carries no frontmatter at all**
+   (v0.2 §8), except the bundle root's single `okf_version` line. `log.md` may keep a
+   small block, with no `type`.
 
-OKF's other fields — `title`, `description`, `resource`, `tags`, `timestamp` — are
-recommended but optional, and producers may add their own **extension keys**. Our
-integrity fields (below) are exactly that: extension keys, **not part of OKF**.
+OKF's other fields (`title`, `description`, `resource`, `tags`, and the §5 families) are
+optional, and producers may add **extension keys**. Ours are `confidence`, `created`,
+`disputed`, the `scope` inside a `verified` entry, and the source-evidence fields.
 
-**Reserved files (`index.md`, `log.md`) therefore carry no `type`.** Every other note
-must.
+Frontmatter must be real YAML: **quote any value that contains `: `** (`title: "A: B"`).
 
-See `okf/sources/okf-v0-1-spec.md` for the cited spec, and
-`okf/decisions/0002-adopt-okf-v0-1.md` for why we adopted it (and where we diverge).
+See `okf/sources/okf-v0-2-spec.md` for the cited spec, and
+`okf/decisions/0007-adopt-okf-v0-2.md` for the move from v0.1 (ADR-0002) and its mapping.
 
 ## Academic integrity — the core rule (our OKF extension)
 
 This knowledge base is only as valuable as it is trustworthy. The following are
 **baked-in conventions**, enforced by curation and review (not yet by CI):
 
-1. **Sources required.** Any note that asserts a fact must cite evidence in its
-   `sources:` frontmatter and in a `## Sources` section. A claim-bearing note with no
-   sources is `status: draft` at best — never `verified`.
-2. **Verification status.** Every note carries `status` (`draft | verified | disputed
-   | stale`), plus `last_verified` and `verified_by`. Only mark `verified` when the
-   sources have actually been checked against the claims.
-3. **Claim-level provenance.** Where a specific claim rests on a specific source, link
+1. **Sources required.** Any note that asserts a fact cites its evidence in `sources:`
+   (entries `{id, resource}`, the resource a relative path to an `okf/sources/*` note) and
+   in a `## Sources` section. A claim-bearing note with no sources gets no `verified` entry.
+2. **Verification is an event, with an actor.** Add a `verified` entry
+   `{by, at, scope}` only when the sources have actually been checked against the claims.
+   - `by`: `human:tom-jordan23` when the owner checked it; when you (Claude) checked it,
+     `claude/<model id>`, e.g. `claude/claude-opus-5-5`. Past agent checks whose model was
+     not recorded read `claude/unrecorded`.
+   - `scope`: what was checked, in a few words ("read the cited pages", "§3 only").
+   - A note verified only by an agent reads **machine-confirmed**; only a `human:` entry
+     makes it **human-reviewed** (v0.2 §5.3). Never write a `human:` entry for someone
+     else's check.
+3. **Lifecycle is `status`:** `draft` (not ready), `stable` (ready), `deprecated` (kept for
+   history). Where evidence conflicts, keep `status: draft`, add `disputed: true`, and
+   explain the conflict in the body.
+4. **Claim-level provenance.** Where a specific claim rests on a specific source, link
    it inline to that source note so a reader can trace the fact to its evidence — not
    just the document as a whole.
-4. **Staleness / review cadence.** Every note carries `review_by`. Past that date the
-   note is due for re-verification; flip it to `stale` until re-checked.
+5. **Staleness is derived.** Every note carries `stale_after` (an instant). Once it has
+   passed, the note is stale: re-verify it (a new `verified` entry) and move
+   `stale_after` on. There is no `stale` status to set.
 
 When you add or edit a note, keep these fields honest. **Never invent a source, a
-date, or a verification you did not perform.** If you cannot verify a claim, say so and
-leave it `draft` or `disputed` — do not upgrade status to make a note look finished.
+date, or a verification you did not perform.** If you cannot verify a claim, say so,
+add no `verified` entry, and leave it `draft` (with `disputed: true` if the evidence
+conflicts). Do not upgrade anything to make a note look finished.
 
 ## Frontmatter schema
 
@@ -75,26 +89,28 @@ Standard (non-reserved) note — OKF fields first, then our extension block:
 
 ```yaml
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: concept            # REQUIRED, non-empty. Core: concept | decision | architecture | runbook | source.
                          # Decision-support extension adds: option | criterion | gate | finding | risk | recommendation.
 title: Human Readable Title
 description: One-line summary.
 tags: [example]
-timestamp: YYYY-MM-DD    # last meaningful update (OKF's recency field)
-# --- integrity extension (NOT part of OKF) ---
-status: draft            # draft | verified | disputed | stale
-confidence: low          # low | medium | high
+generated: {by: "claude/claude-opus-5-5", at: 2026-09-25T00:00:00Z}   # who wrote it, when (new notes)
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: draft            # draft | stable | deprecated   (+ `disputed: true` when evidence conflicts)
+confidence: low          # low | medium | high (ours: how well the evidence supports the claims)
 created: YYYY-MM-DD
-last_verified:           # blank until actually verified
-verified_by:
-review_by: YYYY-MM-DD     # when this note must be re-checked
-sources: []              # relative links to okf/sources/* notes; required if it makes claims
+verified:                # add an entry only for a check actually performed; omit the key until then
+  - {by: "human:tom-jordan23", at: 2026-09-25T00:00:00Z, scope: "read the cited sources"}
+stale_after: 2027-03-25T00:00:00Z   # re-verify on or after this instant
+sources:                 # required if it makes claims
+  - {id: the-source, resource: ../sources/the-source.md}
 ---
 ```
 
-Reserved files (`index.md`, `log.md`) use a minimal block with **no `type`** — see
-`okf/index.md` for the pattern. Source notes add evidence fields and may use OKF's
+Older notes carry `timestamp: YYYY-MM-DD` instead of `generated`; v0.2 readers fall back to
+it, so leave it. **`index.md` files carry no frontmatter** (the bundle root's has only
+`okf_version: "0.2"`); `log.md` may carry a small block with no `type`. Source notes add evidence fields and may use OKF's
 `resource` for the cited URL — see `okf/templates/source.md`.
 
 Decision-support notes add a small set of extension fields — `id` (a stable
@@ -199,7 +215,7 @@ python3 scripts/validate.py --today 2026-01-01    # override date for staleness 
 It enforces OKF conformance as **errors** (frontmatter parseable, non-empty `type` on
 non-reserved files, no `type` on reserved files — non-zero exit on failure) and reports
 integrity issues as **warnings** (claim-bearing notes with empty `sources`, overdue
-`review_by`, unresolved links). The decision-support types add more **warnings** (a missing
+`stale_after`, unresolved links). The decision-support types add more **warnings** (a missing
 `id`; an invalid register `state`/`severity`/`likelihood`/`impact`; a `recommendation` with
 no `## Open decisions` section) — never errors, because OKF permits arbitrary `type:` values,
 so leaving the rails stays a warning, not a conformance failure. No third-party

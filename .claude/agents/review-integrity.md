@@ -14,15 +14,17 @@ question: can a reader trust every claim here, and trace it to its evidence?
 Check, and raise a finding for each breach (severity + exact claim/note):
 
 - **Sources required.** Any note asserting a fact cites evidence in `sources:` frontmatter
-  and in `## Sources`. A claim-bearing note with empty sources is `draft` at best.
-- **Honest status.** `verified` only where the sources were actually checked against the
-  claims. Flag any `status`/`confidence` that overstates the evidence. `last_verified` and
-  `verified_by` are real, not aspirational.
+  and in `## Sources`. A claim-bearing note with empty sources is `draft`, with no
+  `verified` entry.
+- **Honest trust.** A `verified` entry only where the sources were actually checked against
+  the claims; its `by` and `at` are real, not aspirational, and a `human:` actor only for a
+  person's own check. Flag any `status`/`verified`/`confidence` that overstates the evidence.
 - **Claim-level provenance.** A specific claim resting on a specific source links inline to
   that source note — not just a document-level citation.
 - **Nothing invented.** No fabricated source, date, quote, or verification. This is the one
   unforgivable failure — treat any suspected fabrication as **critical**.
-- **Staleness honesty.** Notes past `review_by` are marked `stale`, not left looking fresh.
+- **Staleness honesty.** A note past its `stale_after` is treated as stale and not relied
+  on as fresh until re-verified.
 - **Absence recorded.** "We looked and found nothing" is stated explicitly where it's
   load-bearing.
 

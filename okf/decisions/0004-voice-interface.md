@@ -1,21 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Voice interface over the leadership chat"
 description: Ask the knowledge bundle by voice and hear grounded answers, built as a thin STT → existing agentic-navigation loop → TTS pipeline with audio routed through the same gateway, and note-level provenance preserved on an audio channel via dual-channel (spoken + shown) answering.
 tags: [adr, interface, voice, rag, llm]
 timestamp: 2026-07-13
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-13
-last_verified:
-verified_by:
-review_by: 2027-01-13
+stale_after: 2027-01-13T00:00:00Z
 sources:
-  - ../decisions/0003-leadership-chat-interface.md
-  - ../sources/0002-litellm.md
-  - ../sources/okf-v0-1-spec.md
+  - {id: 0003-leadership-chat-interface, resource: ../decisions/0003-leadership-chat-interface.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # ADR-0004: Voice interface over the leadership chat

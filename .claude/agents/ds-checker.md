@@ -18,9 +18,10 @@ For the decision-support notes in scope:
 
 1. **Provenance holds end to end.** Every score, verdict, and recommendation links to the
    `source` or analysis it rests on. The note's `sources:` frontmatter actually lists them.
-2. **Status is honest.** `verified` only if the sources were genuinely checked against the
-   claims. A claim-bearing note with empty `sources` is `draft` at best — flag any note
-   whose `status` overstates its evidence.
+2. **Trust is honest.** A `verified` entry exists only if the sources were genuinely checked
+   against the claims, and its `by` names who checked (`human:` only for a person). A
+   claim-bearing note with empty `sources` has no `verified` entry and stays `draft`. Flag
+   any note whose `status`, `verified` or `confidence` overstates its evidence.
 3. **Feasibility ≠ desirability.** `confidence` rates whether the mechanism works, not
    whether it's the preferred answer. Flag conflation.
 4. **Options are symmetric.** No option (especially the recommended one) is examined more

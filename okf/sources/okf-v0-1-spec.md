@@ -1,18 +1,18 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: source
 title: "Open Knowledge Format (OKF) v0.1"
 description: Google Cloud's vendor-neutral spec for agent-readable Markdown knowledge bundles.
 tags: [source, okf, standard]
 timestamp: 2026-06-15
 resource: https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing/
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-06-15
-last_verified: 2026-06-15
-verified_by: claude
-review_by: 2026-12-15
+verified:
+  - {by: "claude/unrecorded", at: 2026-06-15T00:00:00Z}
+stale_after: 2026-12-15T00:00:00Z
 # --- source evidence fields ---
 source_type: standard
 author: "Sam McVeety, Amir Hormati (Google Cloud)"

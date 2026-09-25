@@ -97,7 +97,7 @@ class _FakeGateway:
                     "cite.")
         else:
             text = ("[dry-run] Loop verified: the model listed the bundle and read "
-                    "`index.md` (status per its frontmatter). This is a plumbing check, "
+                    "`index.md`. This is a plumbing check, "
                     "not a real answer.")
         return {"choices": [{"message": {"role": "assistant", "content": text}}]}
 

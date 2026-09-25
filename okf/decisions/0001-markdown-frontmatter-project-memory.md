@@ -1,17 +1,17 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: decision
 title: "Use Markdown + Frontmatter for Project Memory"
 description: Store project memory as Markdown files with YAML frontmatter under Git.
 tags: [adr]
 timestamp: 2026-06-15
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-06-15
-last_verified: 2026-06-15
-verified_by: claude
-review_by: 2027-06-15
+verified:
+  - {by: "claude/unrecorded", at: 2026-06-15T00:00:00Z}
+stale_after: 2027-06-15T00:00:00Z
 sources: []
 ---
 

@@ -1,21 +1,19 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: runbook
 title: "Stand Up the Voice-Chat Proof of Concept (Phase 1)"
 description: How to prove the integrity chain survives an audio channel — STT → the unchanged text loop → TTS, dual-channel spoken/shown answers — before any voice UI.
 tags: [runbook, interface, voice, poc]
 timestamp: 2026-07-13
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-13
-last_verified:
-verified_by:
-review_by: 2027-01-13
+stale_after: 2027-01-13T00:00:00Z
 sources:
-  - ../decisions/0004-voice-interface.md
-  - ../decisions/0003-leadership-chat-interface.md
-  - ../sources/0002-litellm.md
+  - {id: 0004-voice-interface, resource: ../decisions/0004-voice-interface.md}
+  - {id: 0003-leadership-chat-interface, resource: ../decisions/0003-leadership-chat-interface.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
 ---
 
 # Stand Up the Voice-Chat Proof of Concept (Phase 1)

@@ -1,28 +1,32 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: concept
 title: "Frontmatter Schema Reference"
 description: The canonical field list every note copies — OKF core plus integrity extension.
 tags: [meta, schema, okf]
 timestamp: 2026-07-23
-# --- integrity extension (NOT part of OKF) ---
-status: verified
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
+status: stable
 confidence: high
 created: 2026-06-15
-last_verified: 2026-07-23
-verified_by: claude
-review_by: 2026-12-15
+verified:
+  - {by: "claude/unrecorded", at: 2026-07-23T00:00:00Z}
+stale_after: 2026-12-15T00:00:00Z
 sources:
-  - ../sources/okf-v0-1-spec.md
+  - {id: okf-v0-1-spec, resource: ../sources/okf-v0-1-spec.md}
 ---
 
 # Frontmatter Schema Reference
 
-The canonical field list every note copies. Two layers: the **OKF v0.1 core** (from the
-[spec](../sources/okf-v0-1-spec.md)) and our **integrity extension** (custom keys OKF
-explicitly permits). See `CLAUDE.md` for the integrity rules these fields serve.
+The canonical field list every note copies: the **OKF v0.2** fields (from the
+[spec](../sources/okf-v0-2-spec.md)), whose provenance, trust and lifecycle families carry
+our integrity rules, plus a few **extension keys** of ours (OKF permits them). See
+`CLAUDE.md` for the rules these fields serve, and
+[ADR-0007](../decisions/0007-adopt-okf-v0-2.md) for how the v0.1 fields map.
 
-## OKF v0.1 core fields
+Frontmatter must be real YAML: quote any value that contains `: `.
+
+## OKF v0.2 core fields
 
 | Field        | Required | Format        | Meaning |
 |--------------|----------|---------------|---------|
@@ -31,19 +35,27 @@ explicitly permits). See `CLAUDE.md` for the integrity rules these fields serve.
 | `description`| rec.     | string        | One-line summary. |
 | `resource`   | opt.     | string/URL    | The underlying resource a concept describes (e.g. a source note's cited URL). |
 | `tags`       | opt.     | list          | Free-form tags. |
-| `timestamp`  | rec.     | `YYYY-MM-DD`  | Last meaningful update (OKF's recency field). |
+| `generated`  | new notes | `{by: <actor>, at: <instant>}` | Who wrote the content, and when (v0.2 §5.2). Older notes carry `timestamp: YYYY-MM-DD` instead; v0.2 readers fall back to it. |
 
-## Integrity extension fields (ours, not OKF)
+## Provenance, trust and lifecycle (OKF v0.2 §5), as we use them
 
-| Field           | Required | Values / format                          | Meaning |
-|-----------------|----------|------------------------------------------|---------|
-| `status`        | yes      | `draft \| verified \| disputed \| stale` | Verification state. `verified` requires checked sources. |
-| `confidence`    | yes      | `low \| medium \| high`                   | Your confidence in the claims given the sources. |
-| `created`       | yes      | `YYYY-MM-DD`                              | First written. |
-| `last_verified` | when verified | `YYYY-MM-DD`                        | When claims were last checked against sources. Blank if never. |
-| `verified_by`   | when verified | name or agent                       | Who verified. |
-| `review_by`     | yes      | `YYYY-MM-DD`                              | Re-check by this date or flip to `stale`. |
-| `sources`       | if it makes claims | list of relative paths to `okf/sources/*` | Evidence backing the note's claims. |
+| Field         | Required | Values / format | Meaning |
+|---------------|----------|-----------------|---------|
+| `status`      | yes      | `draft \| stable \| deprecated` | Lifecycle. `draft` = not ready. |
+| `verified`    | when checked | list of `{by, at, scope}` | One entry per check of the claims against the sources. `by` is an actor: `human:tom-jordan23`, `claude/<model id>` (`claude/unrecorded` for old checks). `at` is an instant. `scope` (ours) says what was checked. |
+| `stale_after` | yes      | instant, e.g. `2027-03-25T00:00:00Z` | On or after this, the note is stale until re-verified. |
+| `sources`     | if it makes claims | list of `{id, resource}` | `resource` = relative path to an `okf/sources/*` note; `id` = its file stem, usable as a footnote label. |
+
+**Trust tier** (derived, v0.2 §5.3): no `verified` = *unverified*; only agent/process
+entries = *machine-confirmed*; any `human:` entry = *human-reviewed*.
+
+## Our extension keys (not OKF)
+
+| Field        | Required | Values / format | Meaning |
+|--------------|----------|-----------------|---------|
+| `confidence` | yes      | `low \| medium \| high` | How well the evidence supports the claims. |
+| `created`    | yes      | `YYYY-MM-DD`    | First written. |
+| `disputed`   | when true | `true`         | Evidence conflicts or a source proved unreliable; explain in the body, keep `status: draft`. |
 
 Source notes add evidence fields (`source_type`, `author`, `publisher`, `url`,
 `published`, `accessed`, `credibility`) — see `source.md`.
@@ -62,7 +74,7 @@ is missing or invalid. Ignore this whole table if you do pure knowledge capture.
 | `viable`     | option                    | `yes \| no`                                        | `no` ⇒ it's in the ruled-out set; pair with `ruled_out_by`. |
 | `ruled_out_by`| option                   | constraint name                                    | The constraint that kills a `viable: no` option. |
 | `weight`     | criterion                 | `high \| medium \| low`                            | Optional: how much the criterion counts. |
-| `state`      | gate, finding, risk       | per-type enum (below)                              | Append-only lifecycle — distinct from `status` (verification). |
+| `state`      | gate, finding, risk       | per-type enum (below)                              | Append-only register lifecycle — distinct from `status` (the note's lifecycle). |
 | `severity`   | finding                   | `low \| medium \| high \| critical`                | How bad the finding is. |
 | `lens`       | finding                   | `standards \| security \| red-team \| integrity \| …` | Which review lens raised it. |
 | `likelihood` | risk                      | `low \| medium \| high`                            | Chance the risk is realized. |
@@ -82,19 +94,21 @@ decision" convention) — `validate.py` warns if it's missing.
 
 - **No `id` field.** In OKF the file path is the concept's identity.
 - **Cross-link with relative Markdown links** (`../concepts/x.md`, `sibling.md`):
-  navigable in Obsidian and OKF-conformant. Avoid `[[wikilinks]]` and leading-slash
-  paths.
+  navigable in Obsidian and supported by OKF v0.2 (§6.1). Avoid `[[wikilinks]]` and
+  leading-slash paths (Obsidian does not resolve them).
+- **`index.md` files carry no frontmatter** (v0.2 §8); the bundle root's has only
+  `okf_version: "0.2"`.
 
-## Status lifecycle
+## The life of a note
 
 ```text
-draft ──(sources cited & checked)──> verified ──(review_by passes)──> stale
-   │                                      │                              │
-   └──────────── disputed <──────────────┴──────────────────────────────┘
-        (a source is contradicted or found unreliable)
+draft ──(written)──> stable ──(superseded)──> deprecated
+  │                    │
+  │  verified: + {by, at, scope}  each time the claims are checked against the sources
+  │  stale once stale_after passes; re-verify and move stale_after on
+  └── disputed: true  while the evidence conflicts (keep status: draft)
 ```
 
-- **draft** — written, not yet verified. Default for new claim-bearing notes.
-- **verified** — sources exist and have been checked against the claims.
-- **disputed** — evidence conflicts or a source was found unreliable; explain in body.
-- **stale** — was verified, but `review_by` has passed; re-check before relying on it.
+- **Verification is an event, not a state:** each check adds a `verified` entry naming
+  who checked. A note can be stable and unverified; the trust tier says which.
+- **Staleness is derived** from `stale_after`; there is no `stale` status to set.

@@ -1,22 +1,20 @@
 ---
-# --- OKF v0.1 ---
+# --- OKF v0.2 ---
 type: runbook
 title: "Deploy the Self-Hosted Knowledge Assistant (Phase 1)"
 description: Stand up the whole effort — dataset, gateway, and chat/voice interface — as one Compose environment, choosing a no-egress or approved-hosted profile via the trust-aware bootstrap.
 tags: [runbook, deployment, docker, poc]
 timestamp: 2026-07-13
-# --- integrity extension (NOT part of OKF) ---
+# --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
 status: draft
 confidence: medium
 created: 2026-07-13
-last_verified:
-verified_by:
-review_by: 2027-01-13
+stale_after: 2027-01-13T00:00:00Z
 sources:
-  - ../decisions/0005-self-deployable-environment.md
-  - ../decisions/0003-leadership-chat-interface.md
-  - ../decisions/0004-voice-interface.md
-  - ../sources/0002-litellm.md
+  - {id: 0005-self-deployable-environment, resource: ../decisions/0005-self-deployable-environment.md}
+  - {id: 0003-leadership-chat-interface, resource: ../decisions/0003-leadership-chat-interface.md}
+  - {id: 0004-voice-interface, resource: ../decisions/0004-voice-interface.md}
+  - {id: 0002-litellm, resource: ../sources/0002-litellm.md}
 ---
 
 # Deploy the Self-Hosted Knowledge Assistant (Phase 1)
