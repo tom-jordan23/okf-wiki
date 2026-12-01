@@ -36,8 +36,13 @@ any note (ADR-[0006](decisions/0006-decision-support-extension.md)). Delete thes
 + `METHODOLOGY.md` for a pure knowledge-capture effort. Start from the
 [runbook](runbooks/run-a-decision-support-effort.md).
 
+The effort starts with an interview, not a draft: the [frame](frames/index.md) records the
+owner's confirmed intent before any option is scored (ADR-[0008](decisions/0008-interview-and-confirm-intent.md);
+procedure: [interview the owner](runbooks/interview-the-owner.md)).
+
 | Section                                        | What lives here                          |
 |------------------------------------------------|------------------------------------------|
+| [Frames](frames/index.md)                      | Confirmed intent + question ledger.      |
 | [Recommendations](recommendations/index.md)    | Phased recommendations, for reaction.    |
 | [Options](options/index.md)                    | Options under evaluation.                |
 | [Criteria](criteria/index.md)                  | Evaluation criteria (matrix columns).    |

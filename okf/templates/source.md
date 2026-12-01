@@ -15,6 +15,7 @@ created: YYYY-MM-DD
 stale_after: YYYY-MM-DDT00:00:00Z
 # --- source evidence fields ---
 source_type: web | paper | book | interview | dataset | internal-doc | standard
+read_depth: full-text | abstract | summary-tool | landing-page | not-read   # how much was actually read
 author:
 publisher:
 url:

@@ -29,20 +29,25 @@ the value is a *defensible recommendation*, not a single fact.
 
 ## Prerequisites
 
-- You can name the decision in one sentence and say who decides.
+- A **confirmed [frame](../frames/index.md)**: the owner has been interviewed and has
+  agreed the one-paragraph understanding ([Interview the owner](interview-the-owner.md),
+  ADR-[0008](../decisions/0008-interview-and-confirm-intent.md)). Without it, start there.
+  You can name the decision in one sentence and say who decides.
 - You have (or can gather) evidence for the claims each option will rest on. Raw inputs go
   in git-ignored [`artifacts/`](../../artifacts/README.md); only sanitized `source` notes
   enter the bundle.
 
 ## Steps
 
-1. **Frame the decision.** Start an `architecture` note (copy `../templates/architecture.md`).
-   State the decision, who decides, and — explicitly — **what this is *not*** (the scope
-   boundary). Vague scope is the most common way a recommendation drifts.
+1. **Frame the decision.** The frame note holds the decision, who decides, and —
+   explicitly — **what this is *not*** (the scope boundary), and it is confirmed by the
+   owner. Vague scope is the most common way a recommendation drifts. (Phase-1 form: the
+   options and matrix then live as sections of an `architecture` note that links the frame.)
 
 2. **Name the criteria.** List the evaluation criteria as a numbered set, each with what
    "good" means (e.g. *reversibility — how cheaply can we back out?*). Criteria are the
-   columns of your matrix later, so fix them before scoring anything.
+   columns of your matrix later, so fix them before scoring anything. **Checkpoint A:**
+   interview the owner to confirm the criteria and weights *before* enumerating options.
 
 3. **Enumerate the options.** Give **every** option the same fixed schema so none is
    under-examined (a real anti-bias rule — asymmetric depth is how a preferred option
@@ -60,7 +65,10 @@ the value is a *defensible recommendation*, not a single fact.
    cell is **anchored to evidence** — an inline link to a `source` note or an analysis
    section. A cell with no anchor is a placeholder; mark it as one.
 
-6. **Write the recommendation — for reaction, not decision.** Publish the *decision frame*
+6. **Write the recommendation — for reaction, not decision.** **Checkpoint B** first:
+   interview the owner on the option set, the `assumed` ledger rows, and how their declared
+   leanings were tested. After review, **checkpoint C** hands them the findings that need
+   their judgment. Publish the *decision frame*
    and a **phased path** (now / next / later), not a single forced pick. Hand the
    genuinely-open choices back as an explicit **"open decisions"** list. If a
    reviewer-proposed option is dominated, show it evaluated fairly and *then* dominated —
@@ -72,6 +80,9 @@ the value is a *defensible recommendation*, not a single fact.
 
 ## Verification
 
+- **Intent holds.** The frame's `intent_confirmed` is a person's, no blocking question is
+  open, and nothing in the recommendation contradicts the confirmed understanding.
+  Work that surfaced a question only the owner can answer went back to them, not into a guess.
 - **Feasibility ≠ desirability.** `confidence` on each option rates whether the mechanism
   *works*, kept separate from whether anyone should *want* it. Don't conflate them.
 - **Strength-of-evidence travels with each claim** — mark load-bearing claims Strong /

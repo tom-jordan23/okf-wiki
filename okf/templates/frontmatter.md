@@ -59,7 +59,25 @@ entries = *machine-confirmed*; any `human:` entry = *human-reviewed*.
 | `disputed`   | when true | `true`         | Evidence conflicts or a source proved unreliable; explain in the body, keep `status: draft`. |
 
 Source notes add evidence fields (`source_type`, `author`, `publisher`, `url`,
-`published`, `accessed`, `credibility`) — see `source.md`.
+`published`, `accessed`, `credibility`, and `read_depth`) — see `source.md`.
+`read_depth` says how much of the source was actually read: `full-text` (raw text read in
+full), `abstract`, `summary-tool` (read through a summarising fetch tool), `landing-page`
+or `not-read`. It lets a method cap claims resting on a partial read; `validate.py` warns
+on any other value. An owner's answers are a source with `source_type: interview`.
+
+## Interview-gate fields (extension, optional)
+
+The `frame` type (ADR-0008) records the owner's confirmed intent. Warnings, never errors.
+
+| Field              | Types | Values / format | Meaning |
+|--------------------|-------|-----------------|---------|
+| `id`               | frame | `FRAME-1`       | Stable handle. |
+| `intent_confirmed` | frame | list of `{by, at, scope}` | The owner read the `## Understanding` paragraph and agreed. `by` must be a person (`human:<id>`): an agent never writes this entry. Absent until it actually happened. |
+
+A frame also needs the sections `The decision`, `Who decides`, `Scope`,
+`What a good answer looks like`, `Constraints`, `Leanings` and `Question ledger`. Ledger
+rows are `| Q-n | question | blocking yes/no | state | answer or assumption | source |`, with
+`state` one of `open | answered | deferred | assumed`.
 
 ## Decision-support fields (extension, optional)
 

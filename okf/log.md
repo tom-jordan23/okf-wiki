@@ -14,6 +14,24 @@ stale_after: 2027-06-15T00:00:00Z
 Newest entries first. One entry per meaningful change or decision. Keep it terse; link
 to the notes that hold the detail.
 
+## 2026-12-01 — Interview gate (ADR-0008), validator noise fix, `read_depth`
+
+- Added the **interview gate**: [ADR-0008](decisions/0008-interview-and-confirm-intent.md)
+  (proposed), the [interview runbook](runbooks/interview-the-owner.md), the `frame` note type
+  with its [template](templates/frame.md) and question ledger, and a worked
+  [example frame](frames/EXAMPLE-datastore-frame.md) with an example `interview` source note.
+  `intent_confirmed` is a person's event; agents stop and return `## Questions for the owner`.
+  `ds-producer` refuses to start options without a confirmed frame; `ds-checker`,
+  `review-redteam` and `review-integrity` check intent, leanings and assumptions.
+- `validate.py` gained warnings for frames (missing sections, a non-human `intent_confirmed`,
+  a blocking question still open, an answered row with no source) and for decision-support notes
+  with no confirmed frame. It no longer warns on `templates/` placeholder links, or on a verified
+  `source` note with empty `sources` (a source is its own evidence). 12 new tests.
+- Source notes gained an optional `read_depth` (`full-text | abstract | summary-tool | landing-page | not-read`),
+  validated when present, so a method can cap claims resting on a partial read.
+- Motivated by the first large derived effort, where the frame was written from the request,
+  owner facts and decision-makers arrived mid-stream, and its criteria were drafted with its options.
+
 ## 2026-09-25 — Migrated this bundle to OKF v0.2 (ADR-0007 accepted)
 
 - The owner accepted [ADR-0007](decisions/0007-adopt-okf-v0-2.md) as proposed.

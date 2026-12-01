@@ -8,3 +8,4 @@ Repeatable procedures. New note: copy `../templates/runbook.md`.
 - [Stand Up the Leadership-Chat Proof of Concept (Phase 1)](leadership-chat-poc.md) — prove the agentic-navigation loop keeps the integrity chain, per ADR-0003.
 - [Stand Up the Voice-Chat Proof of Concept (Phase 1)](voice-chat-poc.md) — prove the integrity chain survives an audio channel (STT → loop → TTS), per ADR-0004.
 - [Deploy the Self-Hosted Knowledge Assistant (Phase 1)](deploy-self-hosted.md) — one Compose environment (dataset + gateway + chat/voice), no-egress or hosted, per ADR-0005.
+- [Interview the Owner and Confirm the Frame](interview-the-owner.md) — Stage 0 and the checkpoints: ask before assuming, play intent back, record answers and assumptions, per ADR-0008.

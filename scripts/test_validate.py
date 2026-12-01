@@ -38,6 +38,48 @@ status: stable
 # S1
 """
 
+FRAME = """---
+type: frame
+id: FRAME-1
+title: A frame
+status: draft
+stale_after: 2099-01-01T00:00:00Z
+intent_confirmed:
+  - {by: "human:tom-jordan23", at: 2026-09-20T00:00:00Z, scope: "read back the one-paragraph understanding"}
+sources: []
+---
+# A frame
+
+## The decision
+x
+## Who decides
+x
+## Scope
+x
+## What a good answer looks like
+x
+## Constraints
+x
+## Leanings
+x
+## Question ledger
+
+| # | Question | Blocking | State | Answer or assumption | Source |
+|---|---|---|---|---|---|
+| Q-1 | Who decides? | yes | answered | The CIO | [interview](../sources/s1.md) |
+| Q-2 | Is X in scope? | no | open | - | - |
+"""
+
+OPTION = """---
+type: option
+id: OPT-1
+title: An option
+status: draft
+stale_after: 2099-01-01T00:00:00Z
+---
+# An option
+"""
+
 
 def bundle(tmp, *, root_index="---\nokf_version: \"0.2\"\n---\n# Index\n", notes=None):
     b = os.path.join(tmp, "okf")
@@ -47,6 +89,7 @@ def bundle(tmp, *, root_index="---\nokf_version: \"0.2\"\n---\n# Index\n", notes
              "concepts/a.md": GOOD, "sources/s1.md": SOURCE, "sources/index.md": "# Sources\n"}
     files.update(notes or {})
     for rel, text in files.items():
+        os.makedirs(os.path.dirname(os.path.join(b, rel)), exist_ok=True)
         with open(os.path.join(b, rel), "w") as f:
             f.write(text)
     return b
@@ -149,6 +192,70 @@ class Validate(unittest.TestCase):
     def test_a_scope_with_commas_inside_quotes_is_one_field(self):
         rc, out = self.v02(**{"concepts/a.md": GOOD.replace('scope: "read the page, 2026-06-16"', 'scope: "a, b, c: d"')})
         self.assertIn("none", out.split("warnings, non-fatal):")[1])
+
+    # --- noise that is not a finding
+
+    def test_a_verified_source_note_with_no_sources_is_not_flagged_but_a_concept_is(self):
+        src = SOURCE.replace("status: stable", 'status: stable\nverified:\n  - {by: claude/x, at: 2026-06-15T00:00:00Z}')
+        self.assertNotIn("verified but `sources` is empty", self.v02(**{"sources/s1.md": src})[1])
+        self.assertIn("verified but `sources` is empty", self.v02(**{"concepts/a.md": GOOD.replace(
+            "sources:\n  - {id: s1, resource: ../sources/s1.md}\n", "sources: []\n")})[1])
+
+    def test_template_placeholder_links_are_not_flagged_but_note_links_are(self):
+        tpl = GOOD.replace("# A note", "# A note\n[x](../sources/the-source.md)")
+        self.assertNotIn("unresolved link", self.v02(**{"templates/t.md": tpl})[1])
+        self.assertIn("unresolved link", self.v02(**{"concepts/a.md": tpl})[1])
+
+    # --- read_depth
+
+    def test_read_depth_must_be_a_known_value_when_present(self):
+        bad = SOURCE.replace("status: stable", "status: stable\nread_depth: skimmed")
+        ok = SOURCE.replace("status: stable", "status: stable\nread_depth: full-text")
+        self.assertIn("`read_depth: skimmed` not in", self.v02(**{"sources/s1.md": bad})[1])
+        self.assertNotIn("read_depth", self.v02(**{"sources/s1.md": ok})[1])
+
+    # --- the interview gate (ADR-0008)
+
+    def test_a_confirmed_frame_with_an_open_non_blocking_question_is_clean(self):
+        rc, out = self.v02(**{"frames/f.md": FRAME})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("none", out.split("warnings, non-fatal):")[1])
+
+    def test_an_agent_cannot_confirm_intent(self):
+        rc, out = self.v02(**{"frames/f.md": FRAME.replace('"human:tom-jordan23"', "claude/claude-opus-5-5")})
+        self.assertIn("only a person confirms intent", out)
+
+    def test_a_blocking_question_still_open_after_confirmation_is_flagged(self):
+        rc, out = self.v02(**{"frames/f.md": FRAME.replace("| Q-2 | Is X in scope? | no |", "| Q-2 | Is X in scope? | yes |")})
+        self.assertIn("blocking question Q-2 is still open", out)
+
+    def test_an_answered_question_needs_a_source_and_an_assumed_one_needs_its_assumption(self):
+        rc, out = self.v02(**{"frames/f.md": FRAME.replace("| [interview](../sources/s1.md) |", "| - |")})
+        self.assertIn("Q-1 is answered but names no source", out)
+        rc, out = self.v02(**{"frames/f.md": FRAME.replace("| no | open | - | - |", "| no | assumed | - | - |")})
+        self.assertIn("Q-2 is assumed but states no assumption", out)
+
+    def test_a_ledger_state_outside_the_enum_is_flagged(self):
+        self.assertIn("`maybe` is not a state", self.v02(**{"frames/f.md": FRAME.replace("| open |", "| maybe |")})[1])
+
+    def test_a_frame_missing_a_section_is_flagged(self):
+        self.assertIn("missing its `## Leanings` section",
+                      self.v02(**{"frames/f.md": FRAME.replace("## Leanings\nx\n", "")})[1])
+
+    def test_decision_support_notes_without_a_confirmed_frame_are_flagged_once(self):
+        rc, out = self.v02(**{"options/o.md": OPTION, "options/p.md": OPTION})
+        self.assertEqual(out.count("no `frame` note with a human `intent_confirmed`"), 1)
+        self.assertIn("2 decision-support note(s)", out)
+
+    def test_a_confirmed_frame_satisfies_the_gate_and_an_unconfirmed_one_does_not(self):
+        rc, out = self.v02(**{"options/o.md": OPTION, "frames/f.md": FRAME})
+        self.assertNotIn("no `frame` note", out)
+        unconfirmed = FRAME.replace("intent_confirmed:", "x_not_confirmed:")
+        self.assertIn("no `frame` note", self.v02(**{"options/o.md": OPTION, "frames/f.md": unconfirmed})[1])
+
+    def test_worked_examples_neither_need_nor_supply_a_frame(self):
+        self.assertNotIn("no `frame` note", self.v02(**{"options/EXAMPLE-o.md": OPTION})[1])
+        self.assertIn("no `frame` note", self.v02(**{"options/o.md": OPTION, "frames/EXAMPLE-f.md": FRAME})[1])
 
 
 if __name__ == "__main__":

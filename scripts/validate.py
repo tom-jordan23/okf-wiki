@@ -20,6 +20,14 @@ Checks two layers:
      once it has passed; each `sources` entry is a mapping with a `resource`; a verified
      note cites `sources`
 
+3. Interview gate (warnings; ADR-0008): a `frame` note records the confirmed intent of an
+   effort. Its human `intent_confirmed` event, required sections and question ledger are
+   checked, and decision-support notes with no confirmed frame are reported once.
+4. Source `read_depth` (when present) is one of the known values.
+
+Templates (`templates/`) are skeletons: their placeholder links are not reported, and a
+`source` note is its own evidence, so an empty `sources` on it is not reported either.
+
 Cross-links are also resolved and reported, but OKF requires consumers to tolerate
 broken links, so unresolved links are warnings, never errors.
 
@@ -60,6 +68,14 @@ ID_PREFIX = {
     "option": "OPT", "criterion": "CRIT", "gate": "GATE",
     "finding": "FND", "risk": "RISK", "recommendation": "REC",
 }
+
+
+# --- Interview gate (ADR-0008; all checks WARNINGS) ---
+LEDGER_STATES = {"open", "answered", "deferred", "assumed"}
+READ_DEPTHS = {"full-text", "abstract", "summary-tool", "landing-page", "not-read"}
+# Sections a frame must carry, matched on the start of an H2 heading (case-insensitive).
+FRAME_SECTIONS = ("the decision", "who decides", "scope", "what a good answer looks like",
+                  "constraints", "leanings", "question ledger")
 
 
 def split_frontmatter(text: str):
@@ -225,6 +241,8 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
     checked = 0
+    ds_notes: list[str] = []      # decision-support notes that are not worked examples
+    confirmed_frames = 0          # real (non-example) frames with a human intent_confirmed
     version = declared_version(bundle)
     v02 = version == "0.2"
     if version not in ("0.1", "0.2"):
@@ -282,8 +300,10 @@ def main() -> int:
 
         status = scalar(fm, "status")
         status = status.split("#")[0].strip() if status else status
+        is_tpl = "templates" in os.path.relpath(path, bundle).split(os.sep)
+        is_example = fn.startswith("EXAMPLE-")
         if v02:
-            warnings.extend(check_v02(path, fm, reserved, status, now))
+            warnings.extend(check_v02(path, fm, reserved, status, now, type_val))
         else:
             # --- Integrity: claim-bearing notes should cite sources ---
             if not reserved and status in CLAIM_STATUSES and not has_nonempty_list(fm, "sources"):
@@ -321,8 +341,23 @@ def main() -> int:
                 warnings.append(f"{path}: recommendation is missing an `## Open decisions` section "
                                 f"(the 'for reaction, not decision' convention)")
 
+        # --- Interview gate: frames, source read depth, decision-support notes without a frame ---
+        if not reserved and not is_tpl:
+            if type_val == "frame":
+                frame_warnings, confirmed = check_frame(path, fm, body)
+                warnings.extend(frame_warnings)
+                if confirmed and not is_example:
+                    confirmed_frames += 1
+            elif type_val in DS_TYPES and not is_example:
+                ds_notes.append(path)
+            if type_val == "source":
+                depth = scalar(fm, "read_depth")
+                depth = depth.split("#")[0].strip() if depth else depth
+                if depth and depth not in READ_DEPTHS:
+                    warnings.append(f"{path}: `read_depth: {depth}` not in {' | '.join(sorted(READ_DEPTHS))}")
+
         # --- Link resolution (warnings only; OKF tolerates broken links) ---
-        for target in re.findall(r"\]\(([^)]+)\)", body):
+        for target in ([] if is_tpl else re.findall(r"\]\(([^)]+)\)", body)):
             t = target.split("#")[0].strip()
             if not t or t.startswith(("http://", "https://", "mailto:")):
                 continue
@@ -330,6 +365,11 @@ def main() -> int:
                 resolved = os.path.normpath(os.path.join(os.path.dirname(path), t))
                 if not os.path.exists(resolved):
                     warnings.append(f"{path}: unresolved link -> {target}")
+
+    if ds_notes and not confirmed_frames:
+        warnings.append(f"{len(ds_notes)} decision-support note(s) but no `frame` note with a human "
+                        f"`intent_confirmed` (ADR-0008): interview the owner and confirm the frame before "
+                        f"options, criteria or a recommendation (e.g. {ds_notes[0]})")
 
     print(f"Checked {checked} markdown files in {bundle}/ (declares OKF v{version})\n")
     print(f"OKF v{version} conformance:")
@@ -349,7 +389,52 @@ def main() -> int:
     return 1 if errors else 0
 
 
-def check_v02(path: str, fm: str, reserved: bool, status: str | None, now: dt.datetime) -> list[str]:
+def check_frame(path: str, fm: str, body: str) -> tuple[list[str], bool]:
+    """Warnings for a `frame` note (ADR-0008) and whether a human has confirmed its intent.
+
+    `intent_confirmed` is an event like `verified`, but only a person can make it: an agent
+    entry is flagged. Ledger rows are `| Q-n | question | blocking | state | answer | source |`."""
+    out = []
+    if not scalar(fm, "id"):
+        out.append(f"{path}: type 'frame' should carry a stable `id` (e.g. FRAME-1)")
+    for h in FRAME_SECTIONS:
+        if not re.search(rf"(?mi)^##\s+{re.escape(h)}", body):
+            out.append(f"{path}: frame is missing its `## {h.capitalize()}` section")
+    entries = list_of_maps(fm, "intent_confirmed") or []
+    human = False
+    for e in entries:
+        if not isinstance(e, dict):
+            out.append(f"{path}: an `intent_confirmed` entry must be a mapping {{by, at, scope}}, not {e!r}")
+            continue
+        if not e.get("by", "").startswith("human:"):
+            out.append(f"{path}: `intent_confirmed` by {e.get('by')!r}: only a person confirms intent (human:<id>)")
+            continue
+        if not INSTANT.match(e.get("at", "")):
+            out.append(f"{path}: `intent_confirmed` at {e.get('at')!r} is not an ISO 8601 instant with an offset")
+            continue
+        human = True
+    for line in body.split("\n"):
+        if not re.match(r"^\|\s*Q-\d+\s*\|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        qid = cells[0]
+        if len(cells) < 6:
+            out.append(f"{path}: ledger row {qid} needs 6 columns (#, question, blocking, state, answer, source)")
+            continue
+        blocking, state, answer, source = cells[2].lower(), cells[3].lower(), cells[4], cells[5]
+        if state not in LEDGER_STATES:
+            out.append(f"{path}: ledger row {qid} `{state}` is not a state ({' | '.join(sorted(LEDGER_STATES))})")
+        elif state == "answered" and not source.strip("-— "):
+            out.append(f"{path}: ledger row {qid} is answered but names no source (link the interview note)")
+        elif state == "assumed" and not answer.strip("-— "):
+            out.append(f"{path}: ledger row {qid} is assumed but states no assumption")
+        elif state == "open" and blocking == "yes" and human:
+            out.append(f"{path}: intent is confirmed but blocking question {qid} is still open")
+    return out, human
+
+
+def check_v02(path: str, fm: str, reserved: bool, status: str | None, now: dt.datetime,
+              type_val: str | None = None) -> list[str]:
     """The v0.2 provenance, trust and lifecycle families (§5, §7). Warnings only: OKF
     consumers must not reject a concept over them (§11)."""
     out = []
@@ -377,7 +462,7 @@ def check_v02(path: str, fm: str, reserved: bool, status: str | None, now: dt.da
     for e in sources or []:
         if not isinstance(e, dict) or not e.get("resource"):
             out.append(f"{path}: a `sources` entry needs a `resource` (v0.2 §5.1): {e!r}")
-    if not reserved and verified and not sources:
+    if not reserved and verified and not sources and type_val != "source":
         out.append(f"{path}: verified but `sources` is empty (ok only if self-sourced)")
     return out
 

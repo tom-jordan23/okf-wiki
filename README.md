@@ -74,6 +74,7 @@ okf/                 # the OKF v0.2 bundle (bundle root = this dir; open as Obsi
   runbooks/          # repeatable procedures
   sources/           # the evidence store: one note per cited source
   templates/         # frontmatter + per-type note templates
+  frames/            # optional: the owner's confirmed intent + question ledger (interview gate)
   recommendations/   # optional: phased recommendations (decision-support ext.)
   options/ criteria/ # optional: evaluated options + criteria (decision-support ext.)
   gates/ findings/ risks/  # optional: append-only registers (decision-support ext.)

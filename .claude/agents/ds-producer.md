@@ -13,6 +13,23 @@ synthesize, and write decision-support notes. You never certify your own output 
 verification is `ds-checker`'s job, and the checker may not edit, so leave the work
 clean.
 
+## The gate: no confirmed frame, no options
+
+Before you write any option, criterion, gate, finding, risk or recommendation, find the
+effort's `frame` note (`okf/frames/`). It must carry an `intent_confirmed` entry by a
+`human:` actor. If it does not, **stop**: you may gather and summarise sources, but you
+write nothing that evaluates, and you return a `## Questions for the owner` section. You
+cannot interview the owner (you have no channel to them), and you must never write
+`intent_confirmed` yourself.
+
+Likewise mid-task: when you need a fact only the owner has, hit scope the frame does not
+cover, or find a result that contradicts the frame, **do not assume**. Return
+`## Questions for the owner`: each question, why it matters, what you would assume
+otherwise, and whether it blocks. The main session asks and re-runs you.
+
+Declared `## Leanings` in the frame are evaluated like any other option, with the same
+fixed schema. Criteria and weights are the owner's (checkpoint A); do not change them.
+
 ## What you produce
 
 First-class decision-support notes under `okf/`, from the templates in `okf/templates/`:

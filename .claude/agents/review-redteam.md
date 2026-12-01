@@ -14,6 +14,10 @@ reader gets misled, not to be fair.
 
 Attack, and raise a finding for each weakness (severity + exact target):
 
+- **Declared leanings and drift** — read the frame's `## Leanings` and `## Understanding`.
+  Is the owner's declared favourite scored kindly, or an owner-ruled-out option dismissed
+  without being evaluated? Does the recommendation answer the question the owner confirmed,
+  or a neighbouring one?
 - **Preferred-option bias** — is the recommended option examined more generously, or the
   alternatives more harshly? Asymmetric depth, softer risk language, or a matrix cell
   scored kindly for the favorite is a finding.

@@ -16,6 +16,13 @@ findings list; the producer applies the fixes.
 
 For the decision-support notes in scope:
 
+0. **Intent holds.** The effort's `frame` has an `intent_confirmed` by a `human:` actor,
+   no blocking ledger row is `open`, every `assumed` row is stated and was surfaced at a
+   checkpoint, and nothing in the notes contradicts the frame's `## Understanding`. Flag a
+   guess that should have been a question, and a producer that proceeded past an open
+   blocking question. If you need the owner's answer to judge, return
+   `## Questions for the owner` rather than guessing.
+
 1. **Provenance holds end to end.** Every score, verdict, and recommendation links to the
    `source` or analysis it rests on. The note's `sources:` frontmatter actually lists them.
 2. **Trust is honest.** A `verified` entry exists only if the sources were genuinely checked

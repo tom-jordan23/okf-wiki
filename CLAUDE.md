@@ -26,6 +26,11 @@ project memory to be reviewed alongside code or project changes.
 
 You maintain the wiki **when explicitly asked**, not automatically on every change.
 
+**Ask before you assume.** Before synthesizing anything that depends on what the owner
+wants (a decision frame, criteria, a recommendation), interview them and get their
+confirmation (see [The interview gate](#the-interview-gate)). Never fill a gap in the
+owner's intent with a guess: ask, or record the assumption as an assumption.
+
 ## OKF alignment (the base format)
 
 The `okf/` directory is the **OKF bundle**; the bundle root is `okf/` itself, and its
@@ -115,7 +120,8 @@ it, so leave it. **`index.md` files carry no frontmatter** (the bundle root's ha
 
 Decision-support notes add a small set of extension fields — `id` (a stable
 cross-reference handle like `FND-3`; OKF identity is still the file path), register
-`state`, `severity`, `likelihood`/`impact` — each with an enum `validate.py` checks. See
+`state`, `severity`, `likelihood`/`impact` — each with an enum `validate.py` checks. The `frame` type adds `id`
+and `intent_confirmed`; sources add `read_depth`. See
 the [field reference](okf/templates/frontmatter.md) and the per-type templates.
 
 ## Note types
@@ -127,6 +133,7 @@ the [field reference](okf/templates/frontmatter.md) and the per-type templates.
 | architecture   | `okf/architecture/`  | no        | How the system / effort is structured.        |
 | runbook        | `okf/runbooks/`      | no        | A repeatable procedure.                        |
 | source         | `okf/sources/`       | no        | The evidence store: one note per cited source.|
+| frame          | `okf/frames/`        | no        | *(interview gate)* The owner's confirmed intent + question ledger. |
 | option         | `okf/options/`       | no        | *(decision-support)* One evaluated option.    |
 | criterion      | `okf/criteria/`      | no        | *(decision-support)* One evaluation criterion.|
 | gate           | `okf/gates/`         | no        | *(decision-support)* A decision gate; append-only.|
@@ -164,6 +171,34 @@ The six *(decision-support)* types are the optional [decision-support extension]
   changes.
 - Treat `docs/` as the optional publish surface; keep markdown portable.
 
+## The interview gate
+
+The integrity rules ask whether claims match their evidence. They do not ask whether the
+work answers the question the owner meant. ADR-0008
+(`okf/decisions/0008-interview-and-confirm-intent.md`) adds that:
+
+1. **Stage 0 is an interview**, run in the **main session** (subagents cannot ask the user)
+   by `okf/runbooks/interview-the-owner.md`: read first; ask in small rounds of three or
+   four questions, each with a recommended default; cover the checklist; play the
+   understanding back.
+2. **The output is a `frame` note** (`okf/frames/`, template `okf/templates/frame.md`) with a
+   question ledger (`open | answered | deferred | assumed`). The owner's answers are
+   `interview` source notes, rated Weak until corroborated.
+3. **`intent_confirmed` is a person's event** `{by: human:<id>, at, scope}`, added only after
+   the owner has read the one-paragraph `## Understanding` and agreed. **Never write it
+   yourself, and never treat silence or "go on" as confirmation.**
+4. **Checkpoints** re-interview the owner before options and criteria (confirm criteria and
+   weights), before the recommendation, and after review.
+5. **Subagents stop and ask.** A producer, checker or lens that needs an owner answer returns
+   `## Questions for the owner`; you ask them and re-run it with the answer. `ds-producer`
+   writes no option, criterion or recommendation until the frame is confirmed.
+6. `scripts/validate.py` **warns** on an unconfirmed or incomplete frame and on
+   decision-support notes with no confirmed frame. It never errors.
+
+Honesty rule, as for `verified`: **never record a confirmation, an answer or an owner's
+name that did not actually happen.** An `assumed` row is your assumption until the owner
+says otherwise.
+
 ## Decision-support extension (optional)
 
 Beyond static knowledge capture, this template supports **decision-support / recommendation**
@@ -177,7 +212,8 @@ so recommendations carry the same provenance as any other note. It is additive a
   `architecture` notes** (Phase 1 — no schema change; deletable worked example
   `okf/architecture/EXAMPLE-datastore-options.md`), **or** — since Phase 2 — as
   **first-class validated note types** (`option`, `criterion`, `gate`, `finding`, `risk`,
-  `recommendation`), one note per thing, in their own folders. The same datastore example
+  `recommendation`), one note per thing, in their own folders (all of them framed by the
+  confirmed `frame` from the interview gate above). The same datastore example
   in first-class form is `okf/recommendations/EXAMPLE-datastore-recommendation.md` and its
   linked option/criterion/gate/finding/risk notes. Templates for all six are in
   `okf/templates/`; `METHODOLOGY.md` (repo root) is the why/how-to-reproduce companion.
@@ -215,9 +251,10 @@ python3 scripts/validate.py --today 2026-01-01    # override date for staleness 
 It enforces OKF conformance as **errors** (frontmatter parseable, non-empty `type` on
 non-reserved files, no `type` on reserved files — non-zero exit on failure) and reports
 integrity issues as **warnings** (claim-bearing notes with empty `sources`, overdue
-`stale_after`, unresolved links). The decision-support types add more **warnings** (a missing
+`stale_after`, unresolved links; source notes and `templates/` are exempt from the
+empty-`sources` and placeholder-link warnings). The decision-support types add more **warnings** (a missing
 `id`; an invalid register `state`/`severity`/`likelihood`/`impact`; a `recommendation` with
-no `## Open decisions` section) — never errors, because OKF permits arbitrary `type:` values,
+no `## Open decisions` section; the interview-gate checks above) — never errors, because OKF permits arbitrary `type:` values,
 so leaving the rails stays a warning, not a conformance failure. No third-party
 dependencies. Run on demand for now; CI wiring is on the roadmap.
 
