@@ -282,3 +282,17 @@ Deferred by choice, in rough order:
 - **Audience:** _(you / team / leadership / auditors / future agents)_
 - **Hosting:** GitLab and/or GitHub; optional published docs site.
 - **Sensitivity:** _(assume private by default; note any institutional constraints)_
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-label vocabulary. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context; ADRs live in `okf/decisions/`. See `docs/agents/domain.md`.
