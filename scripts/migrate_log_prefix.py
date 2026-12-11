@@ -20,11 +20,11 @@ import sys
 OLD = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s+[—–-]+\s+(.+)$")
 # First match wins. Keyword guesses only; a wrong op is cosmetic and the report lets the owner fix it.
 GUESSES = (
-    ("migrate", r"migrat|upgrade|align|convert"),
+    ("migrate", r"migrat|upgrad|convert"),
     ("verify", r"verif|re-?check"),
     ("lint", r"\blint|health pass|audit"),
     ("decision", r"\badr\b|adr-\d|decid|decision|accept"),
-    ("ingest", r"ingest|added (the )?source|new source"),
+    ("ingest", r"ingest|intake|intaken|evidence pass|added (the )?source|new source"),
 )
 
 

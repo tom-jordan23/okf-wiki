@@ -16,6 +16,8 @@ class Migrate(unittest.TestCase):
         self.assertEqual(m.guess_op("Verified LiteLLM as a source"), "verify")
         self.assertEqual(m.guess_op("Migrated this bundle to OKF v0.2"), "migrate")
         self.assertEqual(m.guess_op("Template scaffolded"), "build")
+        self.assertEqual(m.guess_op("Firewall material intaken"), "ingest")
+        self.assertEqual(m.guess_op("Misalignment register opened"), "build")  # "align" is not "migrate"
 
     def test_an_already_prefixed_heading_and_other_text_are_left_alone(self):
         text = "## [2026-12-11] lint | pass\n## Not a dated heading\nA line — with a dash\n"
