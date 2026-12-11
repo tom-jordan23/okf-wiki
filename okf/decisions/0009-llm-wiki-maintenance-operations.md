@@ -6,7 +6,7 @@ description: Close the gaps between this template and Karpathy's LLM-wiki patter
 tags: [adr, llm-wiki, ingest, lint, search]
 generated: {by: "claude/claude-sonnet-5-5", at: 2026-12-11T00:00:00Z}
 # --- OKF v0.2 trust and lifecycle (§5), plus our extension keys ---
-status: draft
+status: stable
 confidence: medium
 created: 2026-12-11
 stale_after: 2027-06-11T00:00:00Z
@@ -16,7 +16,7 @@ sources:
 
 # ADR-0009: Adopt the LLM-wiki maintenance operations
 
-- **Status:** proposed (the owner chose the scope in conversation on 2026-12-11; this record has not been reviewed)
+- **Status:** accepted 2026-12-11. The owner chose the scope in conversation and accepted the record as written.
 - **Date:** 2026-12-11
 - **Deciders:** Tom Jordan (template owner)
 

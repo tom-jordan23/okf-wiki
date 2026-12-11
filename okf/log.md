@@ -20,7 +20,7 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
-## [2026-12-11] decision | ADR-0009: LLM-wiki maintenance operations (proposed)
+## [2026-12-11] decision | ADR-0009: LLM-wiki maintenance operations (accepted)
 
 - Compared the template with [Karpathy's LLM wiki](sources/0004-karpathy-llm-wiki.md) and closed
   the gaps the owner chose: runbooks to [ingest](runbooks/ingest-a-source.md),
