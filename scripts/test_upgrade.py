@@ -108,6 +108,20 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(self.read("fresh", "chat/navigator.py"), "v3\n")
 
+    def test_a_file_added_commits_ago_is_new_not_dropped_but_a_deleted_one_stays_deleted(self):
+        # lint.py was added in the template's last-but-nothing commit; add a later commit too.
+        write(os.path.join(self.tpl, "chat", "extra.py"), "extra\n")
+        commit_all(self.tpl, "later commit")
+        d = self.repos["fresh"]
+        write(os.path.join(d, "chat", "extra.py"), "extra\n")
+        commit_all(d, "had it once")
+        sh(d, "git", "rm", "-q", "chat/extra.py")
+        commit_all(d, "dropped it on purpose")
+        code, out = self.run_it(["fresh"], "--apply")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.read("fresh", "scripts/lint.py"), "lint\n")  # new to the repo
+        self.assertFalse(os.path.exists(os.path.join(d, "chat", "extra.py")))  # stays dropped
+
     def test_a_repo_outside_any_list_works_by_path(self):
         code, _ = self.run_it(["fresh"], "--apply")
         self.assertEqual(code, 0)

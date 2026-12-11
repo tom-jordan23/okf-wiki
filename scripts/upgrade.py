@@ -56,6 +56,23 @@ def read_stamp(repo: str) -> str | None:
     return first if ok else None
 
 
+def classify(repo: str, files: list[str], head: str):
+    """Split the files the repo lacks into (new, dropped).
+
+    propagate.plan() reads "absent here, present in the template's previous commit" as "the
+    repo dropped it on purpose". That is right for one commit and wrong for an upgrade, where a
+    file added three commits ago is simply new to the repo. Here a file is *dropped* only if it
+    was once in the repo's history and is gone now; one it never had is *new*.
+    """
+    new, dropped = [], []
+    for f in files:
+        if P.read(repo, f) is not None or P.blob(head, f) is None:
+            continue
+        seen = P.git(repo, "log", "--all", "--format=%h", "-n", "1", "--", f, check=False).strip()
+        (dropped if seen else new).append(f)
+    return new, dropped
+
+
 def checklist(repo: str) -> list[str]:
     """What the repo owns and this script will not touch, still undone."""
     todo = []
@@ -98,7 +115,12 @@ def main() -> int:
         name = os.path.basename(repo)
         stamp = read_stamp(repo)
         files = owned_changes(stamp)
-        state, why, carry, local = P.plan(repo, head, files, a.skip_local)
+        new, dropped = classify(repo, files, head) if os.path.isdir(os.path.join(repo, ".git")) else ([], [])
+        state, why, carry, local = P.plan(repo, head, [f for f in files if f not in new + dropped], a.skip_local)
+        if dropped:
+            why = "; ".join(x for x in (why, f"kept removed: {', '.join(dropped)}") if x)
+        if new and state in ("up to date", "update"):
+            state, carry = "update", sorted(set(carry) | set(new))
         done = False
         if state == "update" and a.apply:
             try:
