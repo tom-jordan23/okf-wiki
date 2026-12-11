@@ -14,7 +14,23 @@ stale_after: 2027-06-15T00:00:00Z
 Newest entries first. One entry per meaningful change or decision. Keep it terse; link
 to the notes that hold the detail.
 
-## 2026-12-01 — Interview gate (ADR-0008), validator noise fix, `read_depth`
+Each heading is `## [YYYY-MM-DD] op | title`, so `grep "^## \[" okf/log.md | head -5` lists the
+latest work. `op` is one of `ingest` (a source went in), `query` (an answer was filed back),
+`lint` (a health pass), `decision` (an ADR or gate), `verify` (a source or note was checked),
+`build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
+that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
+
+## [2026-12-11] decision | ADR-0009: LLM-wiki maintenance operations (proposed)
+
+- Compared the template with [Karpathy's LLM wiki](sources/0004-karpathy-llm-wiki.md) and closed
+  the gaps the owner chose: runbooks to [ingest](runbooks/ingest-a-source.md),
+  [file an answer back](runbooks/file-an-answer-back.md) and [lint](runbooks/lint-the-wiki.md);
+  `scripts/lint.py` (orphans, unlinked titles, disputes, log prefix) with tests; a BM25 `search`
+  tool in `chat/navigator.py` with tests; this log's heading prefix, with the 18 older entries converted.
+- Not done: the MCP server's `search` is unchanged (the `mcp` package was not installed to test it), and
+  no vector search. See [ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md).
+
+## [2026-12-01] build | Interview gate (ADR-0008), validator noise fix, `read_depth`
 
 - Added the **interview gate**: [ADR-0008](decisions/0008-interview-and-confirm-intent.md)
   (proposed), the [interview runbook](runbooks/interview-the-owner.md), the `frame` note type
@@ -32,7 +48,7 @@ to the notes that hold the detail.
 - Motivated by the first large derived effort, where the frame was written from the request,
   owner facts and decision-makers arrived mid-stream, and its criteria were drafted with its options.
 
-## 2026-09-25 — Migrated this bundle to OKF v0.2 (ADR-0007 accepted)
+## [2026-09-25] migrate | Migrated this bundle to OKF v0.2 (ADR-0007 accepted)
 
 - The owner accepted [ADR-0007](decisions/0007-adopt-okf-v0-2.md) as proposed.
   `scripts/migrate_okf_v02.py` rewrote the frontmatter of 42 notes and 12 index files;
@@ -44,7 +60,7 @@ to the notes that hold the detail.
   [verify runbook](runbooks/add-and-verify-a-note.md), `CLAUDE.md`, the chat assistant's
   prompts and the review agents now use v0.2's fields. ADR-0002 is `deprecated`, superseded.
 
-## 2026-09-25 — OKF v0.2: the spec, the migration proposal, and propagation
+## [2026-09-25] migrate | OKF v0.2: the spec, the migration proposal, and propagation
 
 - Added the [OKF v0.2 source note](sources/okf-v0-2-spec.md), pinned to the spec's commit
   `ad30107`. Proposed [ADR-0007](decisions/0007-adopt-okf-v0-2.md): move the integrity
@@ -56,7 +72,7 @@ to the notes that hold the detail.
 - `scripts/propagate.py` carries a template commit to efforts started from this template, and
   refuses any effort that changed the files locally.
 
-## 2026-07-23 — Decision-support extension, Phases 2 & 3 (schema + agents/design)
+## [2026-07-23] build | Decision-support extension, Phases 2 & 3 (schema + agents/design)
 
 - Built Phases 2–3 of [ADR-0006](decisions/0006-decision-support-extension.md). The layer
   stays optional and deletable; `validate.py` stays stdlib-only; OKF conformance unchanged
@@ -93,7 +109,7 @@ to the notes that hold the detail.
   [roadmap note](architecture/decision-support-extension.md) phasing, and the bundle/section
   indexes. `interface-memo` (a Tier-3 single-effort idea) intentionally deferred.
 
-## 2026-07-23 — Decision-support extension, Phase 1 (no schema change)
+## [2026-07-23] build | Decision-support extension, Phase 1 (no schema change)
 
 - Built the Phase-1, no-schema-change part of [ADR-0006](decisions/0006-decision-support-extension.md).
   All additive and deletable; the OKF core and `validate.py` are unchanged and stay
@@ -117,7 +133,7 @@ to the notes that hold the detail.
   section + Phase 2–3 roadmap), and the runbook/architecture indexes. Bundle passes
   `validate.py` with no new warnings.
 
-## 2026-07-23 — ADR-0006: decision-support extension (roadmap)
+## [2026-07-23] decision | ADR-0006: decision-support extension (roadmap)
 
 - Reviewed three private efforts built on clones of this template (institution-specific;
   anonymized here, not part of this public template) to synthesize a decision-support
@@ -137,7 +153,7 @@ to the notes that hold the detail.
   reviewed methodology docs should then be captured as `internal-doc` `source` notes so
   the decision's basis is traceable.
 
-## 2026-07-13 — ADR-0005: self-deployable environment + thin web/voice app
+## [2026-07-13] decision | ADR-0005: self-deployable environment + thin web/voice app
 
 - Added [ADR-0005](decisions/0005-self-deployable-environment.md) (`draft`/proposed): package
   the whole effort — dataset, gateway, and the chat/voice interface — as a **single
@@ -163,7 +179,7 @@ to the notes that hold the detail.
   [self-hosted deploy runbook](runbooks/deploy-self-hosted.md).
 - Stays `draft` until a real deployment reaches a working, private, integrity-preserving URL.
 
-## 2026-07-13 — ADR-0004: voice interface over the leadership chat
+## [2026-07-13] decision | ADR-0004: voice interface over the leadership chat
 
 - Added [ADR-0004](decisions/0004-voice-interface.md) (`draft`/proposed): ask the bundle by
   voice, hear grounded answers. Voice is a thin **STT → the unchanged ADR-0003 text loop →
@@ -183,7 +199,7 @@ to the notes that hold the detail.
 - Stays `draft` until the probes run on a real audio stack and the spoken track is judged
   honest by ear (phase-1 verification); only that can move ADR-0004 toward *accepted*.
 
-## 2026-07-08 — Built the phase-1 POC for ADR-0003 (leadership chat)
+## [2026-07-08] build | Built the phase-1 POC for ADR-0003 (leadership chat)
 
 - Implemented the [phase-1 POC runbook](runbooks/leadership-chat-poc.md) as runnable code
   under `chat/` (outside the bundle — implementation, not a note): a provider-agnostic
@@ -198,7 +214,7 @@ to the notes that hold the detail.
   and the runbook stay `draft`: the POC de-risks the design but only executing the probes
   on an approved model can move them toward `verified` / *accepted* (phase 4).
 
-## 2026-07-06 — Added the phase-1 POC runbook for ADR-0003
+## [2026-07-06] build | Added the phase-1 POC runbook for ADR-0003
 
 - Added [leadership-chat POC runbook](runbooks/leadership-chat-poc.md) (`draft`): the
   headless phase-1 procedure to prove the agentic-navigation loop answers from the bundle
@@ -206,7 +222,7 @@ to the notes that hold the detail.
   Includes the four-probe set (verified lookup / draft-only / scenario / unsupported) that
   seeds the phase-4 eval gate. Not yet executed — status stays `draft` until it is run.
 
-## 2026-07-05 — ADR-0003: leave the door open to the platform team's AI gateway
+## [2026-07-05] decision | ADR-0003: leave the door open to the platform team's AI gateway
 
 - Recorded that a platform team is building a shared AI gateway (LiteLLM + MCP) to proxy
   LLM traffic *(internal roadmap, unverifiable here)*. Reframed the gateway (decision 3)
@@ -218,7 +234,7 @@ to the notes that hold the detail.
   (LiteLLM MCP docs) and recorded the **MCP Gateway** feature in the LiteLLM source note.
 - Added a build-vs-consume coordination open question.
 
-## 2026-07-05 — ADR-0003: added the institutionally-approved-LLM constraint
+## [2026-07-05] decision | ADR-0003: added the institutionally-approved-LLM constraint
 
 - Recorded that the model must be an institutionally-approved LLM and the approved set is
   not yet fixed, so the design must be **provider-agnostic**. Reframed the agent loop as an
@@ -232,7 +248,7 @@ to the notes that hold the detail.
 - Added the caveat that integrity behaviours depend on model capability (the phase-4 eval
   gate certifies a chosen model) and an open question for the undetermined approved model.
 
-## 2026-07-05 — Verified the Claude Agent SDK; closed ADR-0003's last load-bearing claim
+## [2026-07-05] verify | Verified the Claude Agent SDK; closed ADR-0003's last load-bearing claim
 
 - Added [Claude Agent SDK source note](sources/0003-claude-agent-sdk.md) (`verified`),
   checked against Anthropic's official Agent SDK docs: built-in `Read`/`Glob`/`Grep`
@@ -243,7 +259,7 @@ to the notes that hold the detail.
   load-bearing product claims (gateway + agentic navigation) are now sourced; the ADR
   stays `draft` only because the design is proposed, not built.
 
-## 2026-07-05 — Verified LiteLLM as a source; sourced ADR-0003's gateway claim
+## [2026-07-05] verify | Verified LiteLLM as a source; sourced ADR-0003's gateway claim
 
 - Added [LiteLLM source note](sources/0002-litellm.md) (`verified`), checked against the
   official docs and the `BerriAI/litellm` repo/LICENSE: unified OpenAI-format API across
@@ -253,7 +269,7 @@ to the notes that hold the detail.
   **gateway** claim is now sourced; the **agent-SDK** claim remains flagged unverified,
   and the ADR stays `draft` (design not yet built).
 
-## 2026-07-05 — Proposed a leadership chat interface (ADR-0003)
+## [2026-07-05] decision | Proposed a leadership chat interface (ADR-0003)
 
 - Recorded [ADR-0003](decisions/0003-leadership-chat-interface.md): a simple hosted web
   chat for non-technical leadership, backed by **agentic navigation** over a Git checkout
@@ -263,14 +279,14 @@ to the notes that hold the detail.
 - Status `draft` / *proposed*: design only, not built. LiteLLM and agent-SDK claims are
   flagged as unverified pending `source` notes.
 
-## 2026-06-15 — Hosted on GitHub; added validator
+## [2026-06-15] build | Hosted on GitHub; added validator
 
 - Renamed the template `llm-wiki` → `okf-wiki` and published it as a public GitHub
   template repository: https://github.com/tom-jordan23/okf-wiki
 - Added `scripts/validate.py`: OKF conformance (errors) + integrity checks (warnings).
   See the Validation section in `CLAUDE.md`. Bundle currently passes.
 
-## 2026-06-15 — Aligned the bundle to OKF v0.1
+## [2026-06-15] build | Aligned the bundle to OKF v0.1
 
 - Adopted [OKF v0.1](sources/okf-v0-1-spec.md) as the base format; see
   [ADR-0002](decisions/0002-adopt-okf-v0-1.md).
@@ -281,7 +297,7 @@ to the notes that hold the detail.
 - Recorded the relative-vs-absolute link divergence (for Obsidian navigability) in
   ADR-0002.
 
-## 2026-06-15 — Template scaffolded
+## [2026-06-15] build | Template scaffolded
 
 - Created the LLM-wiki template: operating manual (`CLAUDE.md`), the `okf/` knowledge
   base, per-type templates, and one worked example per note type.

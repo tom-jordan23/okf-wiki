@@ -84,6 +84,30 @@ class Confinement(unittest.TestCase):
     def test_search_finds_a_term_in_the_bundle(self):
         self.assertIn("concepts/a.md:6: OKF requires a type.", self.search("okf requires", "concepts"))
 
+    def test_ranked_search_puts_the_note_about_a_term_first(self):
+        write = lambda rel, text: open(os.path.join(self.root, rel), "w").write(text)
+        write("concepts/b.md", "---\ntype: concept\ntitle: Gateways\n---\nA gateway routes calls.\n")
+        write("concepts/c.md", "---\ntype: concept\ntitle: Other\n---\nMentions a gateway once, among much else.\n")
+        out = self.call("search", query="gateway")
+        self.assertFalse(out.startswith("error:"), out)
+        self.assertLess(out.index("concepts/b.md"), out.index("concepts/c.md"))
+
+    def test_ranked_search_says_when_nothing_matches_and_refuses_an_empty_query(self):
+        self.assertIn("no notes match", self.call("search", query="zzzzqqqq"))
+        self.assertTrue(self.call("search", query="  ").startswith("error:"))
+
+    def test_ranked_search_does_not_leak_what_grep_does_not(self):
+        out = self.call("search", query=SECRET.lower().replace("-", " "))
+        self.assertNotIn("secret.md", out)
+        self.assertNotIn("link.md", out)
+        self.assertTrue(self.call("search", query="x", path="outdir").startswith("error:"))
+
+    def test_ranked_search_skips_templates_and_the_index(self):
+        os.makedirs(os.path.join(self.root, "templates"))
+        open(os.path.join(self.root, "templates", "t.md"), "w").write("---\ntype: concept\n---\nuniqueword\n")
+        open(os.path.join(self.root, "index.md"), "w").write("uniqueword\n")
+        self.assertIn("no notes match", self.call("search", query="uniqueword"))
+
     def test_the_listing_shows_the_notes(self):
         self.assertIn("file  concepts/a.md", self.call("list_dir", path="concepts"))
 

@@ -5,7 +5,7 @@ navigating it with your tools.
 
 # How to navigate
 
-You have three read-only tools scoped to the bundle: `list_dir`, `read_file`, `grep`.
+You have four read-only tools scoped to the bundle: `list_dir`, `read_file`, `grep` (an exact phrase), `search` (ranks notes by relevance to a few words).
 - Start at the root: `list_dir(".")`, then read `index.md` files to discover structure
   (this bundle uses progressive disclosure — indexes link onward).
 - Follow relative links and `grep` for terms to find the right note.

@@ -19,13 +19,30 @@ No third-party dependencies -- stdlib only, same as ``scripts/validate.py``.
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import stat
 
 # Hard caps so a single tool call can never flood the context window.
 _MAX_FILE_BYTES = 120_000
 _MAX_GREP_MATCHES = 200
 _MAX_GREP_FILE_BYTES = 2_000_000
+_MAX_RANKED = 8
+
+
+def _tokens(text: str) -> list:
+    """Lower-case words of two or more characters, for ranked search."""
+    return [w for w in re.findall(r"[a-z0-9]+", (text or "").casefold()) if len(w) > 1]
+
+
+def _fm_value(text: str, key: str) -> str:
+    """One top-level frontmatter value as plain text ('' when absent). Not a YAML parser."""
+    if not text.startswith("---"):
+        return ""
+    end = text.find("\n---", 3)
+    m = re.search(rf"(?m)^{key}:[ \t]*(.*)$", text[3:end if end > 0 else 0])
+    return m.group(1).strip().strip("\"'") if m else ""
 
 
 class Navigator:
@@ -156,6 +173,66 @@ class Navigator:
                             return matches, True
         return matches, False
 
+    def search_ranked(self, query: str, path: str = ".", limit: int = _MAX_RANKED) -> list:
+        """Rank the notes under ``path`` against ``query`` (BM25 over words; stdlib only).
+
+        Returns ``[(rel_path, score, title, snippet), ...]``, best first. The words of a
+        note's ``title``, ``description`` and ``tags`` count three times, so a note *about*
+        a term outranks one that mentions it. ``index.md``, ``log.md`` and ``templates/``
+        are left out: they mention everything or hold only placeholders. Raises ValueError for a query with no searchable word.
+        """
+        terms = _tokens(query)
+        if not terms:
+            raise ValueError("empty search text")
+        base = self._resolve(path)
+        targets = [base] if os.path.isfile(base) else []
+        if not targets:
+            for dirpath, dirnames, filenames in os.walk(base):
+                dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+                targets += [os.path.join(dirpath, fn) for fn in sorted(filenames)
+                            if fn.endswith(".md") and fn not in ("index.md", "log.md")]
+        docs = []  # (rel, counts, length, title, lines)
+        for tp in sorted(targets):
+            if not self._regular_inside(tp) or os.path.getsize(tp) > _MAX_GREP_FILE_BYTES:
+                continue
+            if "templates" in os.path.relpath(tp, base).split(os.sep)[:-1] or self._rel(tp).startswith("templates/"):
+                continue
+            with open(tp, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            head = {k: _fm_value(text, k) for k in ("title", "description", "tags")}
+            words = _tokens(text) + 2 * _tokens(" ".join(head.values()))
+            counts = {}
+            for w in words:
+                counts[w] = counts.get(w, 0) + 1
+            end = text.find("\n---", 3) if text.startswith("---") else -1
+            body = text[end + 4:] if end > 0 else text
+            docs.append((self._rel(tp), counts, len(words), head["title"], body.splitlines()))
+        if not docs:
+            return []
+        avg = sum(d[2] for d in docs) / len(docs) or 1.0
+        ranked = []
+        for rel, counts, length, title, lines in docs:
+            score = 0.0
+            for t in set(terms):
+                tf = counts.get(t, 0)
+                if not tf:
+                    continue
+                df = sum(1 for d in docs if t in d[1])
+                idf = math.log(1 + (len(docs) - df + 0.5) / (df + 0.5))
+                score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * length / avg))
+            if score > 0:
+                snippet = next((ln.strip() for ln in lines
+                                if set(_tokens(ln)) & set(terms)), "")
+                ranked.append((rel, round(score, 2), title or rel, snippet[:160]))
+        ranked.sort(key=lambda r: (-r[1], r[0]))
+        return ranked[:limit]
+
+    def search(self, query: str, path: str = ".") -> str:
+        rows = self.search_ranked(query, path)
+        if not rows:
+            return f"(no notes match {query!r})"
+        return "\n".join(f"{rel}  [{score}]  {title}\n    {snippet}" for rel, score, title, snippet in rows)
+
     # --- dispatch + schema -----------------------------------------------------------
 
     def dispatch(self, name: str, arguments: dict) -> str:
@@ -168,6 +245,8 @@ class Navigator:
                 return self.list_dir(arguments.get("path", "."))
             if name == "grep":
                 return self.grep(arguments["pattern"], arguments.get("path", "."))
+            if name == "search":
+                return self.search(arguments["query"], arguments.get("path", "."))
             return f"error: unknown tool {name!r}"
         except KeyError as e:
             return f"error: missing required argument {e} for tool {name!r}"
@@ -216,6 +295,31 @@ class Navigator:
                             }
                         },
                         "required": ["path"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "search",
+                    "description": (
+                        "Rank the notes in the bundle against a few words (BM25). Returns the best "
+                        "matches first as 'path [score] title' with one matching line. Use it to find "
+                        "WHICH note is about a topic; use grep to find an exact phrase."
+                    ),
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {
+                                "type": "string",
+                                "description": "A few words describing the topic.",
+                            },
+                            "path": {
+                                "type": "string",
+                                "description": "Bundle-relative directory to search under (default '.').",
+                            },
+                        },
+                        "required": ["query"],
                     },
                 },
             },

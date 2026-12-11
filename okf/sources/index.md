@@ -10,3 +10,4 @@ Markdown links. New note: copy `../templates/source.md`.
 - [LiteLLM — SDK & Proxy Server (AI Gateway)](0002-litellm.md) — evidence for the model-gateway choice in ADR-0003. *(verified)*
 - [Claude Agent SDK](0003-claude-agent-sdk.md) — evidence for the agentic-navigation approach in ADR-0003. *(verified)*
 - [EXAMPLE: Owner interview, datastore decision](EXAMPLE-owner-interview-datastore.md) — a fictional `interview` source note showing how owner answers are captured (Weak until corroborated). *(draft)*
+- [Karpathy: LLM Wiki (idea file)](0004-karpathy-llm-wiki.md) — the pattern ADR-0009 compares this template against. *(draft)*
