@@ -239,6 +239,21 @@ enforcement + `METHODOLOGY.md` (Phase 2), and the `.claude/agents/` producer/che
 review roster + `visual-vocabulary` concept (Phase 3). The whole layer stays optional and
 deletable. The interface-memo type (a Tier-3 single-effort idea) was intentionally deferred.
 
+## LLM-wiki maintenance
+
+When explicitly asked, maintain the wiki with these runbooks (all in `okf/runbooks/`):
+
+- **Ingest a source** (`ingest-a-source.md`): one source updates every note it touches, then the
+  folder indexes and the log.
+- **File an answer back** (`file-an-answer-back.md`): a good answer becomes a `draft` note, never
+  pre-verified, even if you re-read its sources.
+- **Lint the wiki** (`lint-the-wiki.md`): `python3 scripts/lint.py`, then read for contradictions
+  and superseded claims.
+
+`okf/log.md` headings are `## [YYYY-MM-DD] op | title` (op: ingest, query, lint, decision, verify,
+build, migrate). `python3 scripts/migrate_log_prefix.py` converts older headings; it guesses each
+op, so review them. Design: okf-wiki ADR-0009.
+
 ## Validation
 
 Run the checker before committing changes to the bundle:

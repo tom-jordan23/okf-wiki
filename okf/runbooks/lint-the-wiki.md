@@ -18,7 +18,7 @@ sources:
 
 > Run on a schedule or after a large ingest. `validate.py` checks that each note is well-formed
 > and honest; this checks that the wiki holds together. Decided in
-> [ADR-0009](../decisions/0009-llm-wiki-maintenance-operations.md).
+> [ADR-0009](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0009-llm-wiki-maintenance-operations.md).
 
 ## Prerequisites
 

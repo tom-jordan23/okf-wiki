@@ -29,7 +29,7 @@ credibility: medium
 
 ## What it supports
 
-[ADR-0009](../decisions/0009-llm-wiki-maintenance-operations.md): the gap analysis between this
+[ADR-0009](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0009-llm-wiki-maintenance-operations.md): the gap analysis between this
 template and the pattern, and the three runbooks and the ranked search that came from it.
 
 ## Summary

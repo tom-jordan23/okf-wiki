@@ -20,7 +20,7 @@ sources:
 > touches several notes; this is the procedure that keeps them all current. Pattern from
 > [Karpathy's LLM wiki](../sources/0004-karpathy-llm-wiki.md); integrity rules from
 > [Add and Verify a Note](add-and-verify-a-note.md). Decided in
-> [ADR-0009](../decisions/0009-llm-wiki-maintenance-operations.md).
+> [ADR-0009](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0009-llm-wiki-maintenance-operations.md).
 
 ## Prerequisites
 

@@ -40,12 +40,19 @@ import subprocess
 import sys
 
 # What the template owns and hands out. Everything else in a derived repo (its README,
-# CLAUDE.md, its okf/ notes) is the effort's own and is never touched.
-TEMPLATE_PATHS = ("chat/", "scripts/", "okf/templates/", "deploy/")
+# CLAUDE.md, its other okf/ notes and index.md files) is the effort's own and is never touched.
+TEMPLATE_PATHS = ("chat/", "scripts/", "okf/templates/", "deploy/") + (
+    # Named generic notes, not their folders: an effort's own runbooks and sources live beside them.
+    "okf/runbooks/ingest-a-source.md",
+    "okf/runbooks/file-an-answer-back.md",
+    "okf/runbooks/lint-the-wiki.md",
+    "okf/sources/0004-karpathy-llm-wiki.md",
+)
 
 # The template's own tooling, never carried: in an effort it would treat that effort as
 # the template.
-TEMPLATE_ONLY = {"scripts/propagate.py", "scripts/test_propagate.py"}
+TEMPLATE_ONLY = {"scripts/propagate.py", "scripts/test_propagate.py",
+                 "scripts/upgrade.py", "scripts/test_upgrade.py"}
 
 # Run in the derived repo after copying, in order; a check is skipped if its script is
 # not there. A non-zero exit undoes the copy.
@@ -54,6 +61,8 @@ CHECKS = (
     ("scripts/validate.py", ["python3", "scripts/validate.py"]),
     ("scripts/test_validate.py", ["python3", "scripts/test_validate.py"]),
     ("scripts/test_migrate_okf_v02.py", ["python3", "scripts/test_migrate_okf_v02.py"]),
+    ("scripts/test_lint.py", ["python3", "scripts/test_lint.py"]),
+    ("scripts/test_migrate_log_prefix.py", ["python3", "scripts/test_migrate_log_prefix.py"]),
     ("chat/test_navigator.py", ["python3", "chat/test_navigator.py"]),
     ("chat/run_poc.py", ["python3", "chat/run_poc.py", "--dry-run"]),
 )

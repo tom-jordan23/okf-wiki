@@ -18,7 +18,7 @@ sources:
 
 > Run when an answer (from the chat, the navigator or a working session) is worth keeping: a
 > comparison, a synthesis, a connection between notes. Per
-> [ADR-0009](../decisions/0009-llm-wiki-maintenance-operations.md) the result is a **draft**.
+> [ADR-0009](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0009-llm-wiki-maintenance-operations.md) the result is a **draft**.
 
 ## Prerequisites
 
