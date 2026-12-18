@@ -16,7 +16,7 @@ sources: []
 # Derive a Data Model and Glossary
 
 > Turn the `data` layer of an [architecture model](../templates/architecture-model.md) into a
-> Mermaid ER diagram and a glossary table. Part of [ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
+> Mermaid ER diagram and a glossary table. Part of [ADR-0010](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0010-architecture-artifacts-from-the-bundle.md).
 > **Entities and relationships only.** The model has no attribute or cardinality columns, so
 > the diagram shows which things relate, not what fields they have or how many. Do not present
 > it as a schema.

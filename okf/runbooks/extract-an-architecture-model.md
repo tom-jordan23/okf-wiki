@@ -18,7 +18,7 @@ sources:
 # Extract an Architecture Model
 
 > Turn what a bundle says into a reviewable table of elements and relationships, the one input
-> to every architecture renderer. Decided in [ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
+> to every architecture renderer. Decided in [ADR-0010](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0010-architecture-artifacts-from-the-bundle.md).
 > Extraction goes through an intermediate structure because LLM views read straight from
 > material tend to land at the wrong level of abstraction
 > ([study](../sources/0007-llm-architecture-views-340-repos.md)), and because a structured
@@ -90,10 +90,10 @@ python3 scripts/render_archimate.py MODEL.md --format csv -o docs/architecture/<
 Then [Derive a Data Model and Glossary](derive-a-data-model.md) for the data layer, and
 [Export the Bundle as a Graph](export-the-bundle-graph.md) for provenance queries.
 A worked example, first pass only and not yet grilled, is
-[the okf-wiki template's own model](../architecture/okf-wiki-model.md).
+[the okf-wiki template's own model](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/architecture/okf-wiki-model.md).
 
 Outputs are build artifacts: re-render, never hand-edit. Where they live is an open decision in
-[ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
+[ADR-0010](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0010-architecture-artifacts-from-the-bundle.md).
 
 ## Verification
 

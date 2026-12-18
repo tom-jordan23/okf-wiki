@@ -41,18 +41,35 @@ import sys
 
 # What the template owns and hands out. Everything else in a derived repo (its README,
 # CLAUDE.md, its other okf/ notes and index.md files) is the effort's own and is never touched.
-TEMPLATE_PATHS = ("chat/", "scripts/", "okf/templates/", "deploy/") + (
-    # Named generic notes, not their folders: an effort's own runbooks and sources live beside them.
-    "okf/runbooks/ingest-a-source.md",
-    "okf/runbooks/file-an-answer-back.md",
-    "okf/runbooks/lint-the-wiki.md",
-    "okf/sources/0004-karpathy-llm-wiki.md",
-)
+# The list lives in template-manifest.txt at the template root, so adding a runbook is a one-line
+# data change, not a code change. `own PATH` hands out a file or, with a trailing slash, a folder;
+# `only PATH` is the template's own tooling, never carried (in an effort it would treat that effort
+# as the template). Without a manifest (a scratch template in a test) the defaults below apply.
+MANIFEST = "template-manifest.txt"
+DEFAULT_OWN = ("chat/", "scripts/", "okf/templates/", "deploy/")
+DEFAULT_ONLY = ("scripts/propagate.py", "scripts/test_propagate.py", "scripts/upgrade.py", "scripts/test_upgrade.py")
 
-# The template's own tooling, never carried: in an effort it would treat that effort as
-# the template.
-TEMPLATE_ONLY = {"scripts/propagate.py", "scripts/test_propagate.py",
-                 "scripts/upgrade.py", "scripts/test_upgrade.py"}
+
+def load_manifest(template: str) -> tuple[tuple, set]:
+    path = os.path.join(template, MANIFEST)
+    if not os.path.isfile(path):
+        return DEFAULT_OWN, set(DEFAULT_ONLY)
+    own, only = [], set()
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            line = line.split("#", 1)[0].strip()
+            if not line:
+                continue
+            kind, _, rest = line.partition(" ")
+            rest = rest.strip()
+            if kind not in ("own", "only") or not rest or rest.startswith("/") or ".." in rest.split("/"):
+                raise SystemExit(f"{path}:{n}: expected `own PATH` or `only PATH` (a relative path), got {line!r}")
+            (own.append(rest) if kind == "own" else only.add(rest))
+    return tuple(own), only
+
+
+TEMPLATE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+TEMPLATE_PATHS, TEMPLATE_ONLY = load_manifest(TEMPLATE)
 
 # Run in the derived repo after copying, in order; a check is skipped if its script is
 # not there. A non-zero exit undoes the copy.
@@ -63,12 +80,14 @@ CHECKS = (
     ("scripts/test_migrate_okf_v02.py", ["python3", "scripts/test_migrate_okf_v02.py"]),
     ("scripts/test_lint.py", ["python3", "scripts/test_lint.py"]),
     ("scripts/test_migrate_log_prefix.py", ["python3", "scripts/test_migrate_log_prefix.py"]),
+    ("scripts/test_render_c4.py", ["python3", "scripts/test_render_c4.py"]),
+    ("scripts/test_render_archimate.py", ["python3", "scripts/test_render_archimate.py"]),
+    ("scripts/test_graph_and_datamodel.py", ["python3", "scripts/test_graph_and_datamodel.py"]),
     ("chat/test_navigator.py", ["python3", "chat/test_navigator.py"]),
     ("chat/run_poc.py", ["python3", "chat/run_poc.py", "--dry-run"]),
 )
 
 DEFAULT_REPOS = os.path.expanduser("~/.config/okf-wiki/derived-repos")
-TEMPLATE = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 
 
 def git(repo: str, *args: str, check: bool = True, binary: bool = False):
@@ -140,10 +159,15 @@ def plan(repo: str, commit: str, files: list[str], skip_local: bool = False):
     return "update", note, carry, local
 
 
-def apply(repo: str, commit: str, files: list[str], subject: str, local: list[str] = ()) -> str:
-    """Copy, check, commit. Returns the new commit's short hash; undoes the copy on failure."""
+def apply(repo: str, commit: str, files: list[str], subject: str, local: list[str] = (),
+          override: dict | None = None) -> str:
+    """Copy, check, commit. Returns the new commit's short hash; undoes the copy on failure.
+
+    `override` maps a path to the bytes to write instead of the template's version (a merged file,
+    or a repo-owned file the caller edited); those paths are committed with the rest."""
+    override = override or {}
     for f in files:
-        data, p = blob(commit, f), os.path.join(repo, f)
+        data, p = (override[f] if f in override else blob(commit, f)), os.path.join(repo, f)
         if data is None:
             if os.path.lexists(p):
                 os.remove(p)

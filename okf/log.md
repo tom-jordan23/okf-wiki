@@ -20,6 +20,18 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-18] build | Upgrade process: manifest, three-way merge, owned-file edits
+
+- `scripts/upgrade.py` now merges a repo's own edits to a template file three ways (base: the
+  template at the repo's stamp), edits the repo's folder indexes and log for the notes it
+  carries, commits everything plus the stamp as one commit, takes `--all`, and previews an
+  uncommitted template in a dry run. `--apply` still needs the template committed.
+- What the template hands out moved from code to `template-manifest.txt`. The four architecture
+  runbooks and their five sources are in it; their links to the template's ADR, interview runbook
+  and worked example are absolute URLs so they resolve in a derived repo.
+- 20 upgrade tests (11 new); the merge tests fail when the merge is disabled. Tried only as a
+  dry run on one real repo (`iam_roadmap`): not yet applied to any.
+
 ## [2026-12-18] build | First self-model, data-model and graph tooling (steps 4 and 5)
 
 - Extracted a first-pass [model of this template](architecture/okf-wiki-model.md) (20 elements,

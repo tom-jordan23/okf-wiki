@@ -1,0 +1,32 @@
+# What okf-wiki hands out to repos started from it (scripts/propagate.py, scripts/upgrade.py).
+# `own PATH`  carry this file, or every file under this folder when PATH ends in /
+# `only PATH` the template's own tooling: never carried
+# Everything not listed is the effort's own: README, CLAUDE.md, index.md files, log.md, its notes.
+
+own chat/
+own scripts/
+own okf/templates/
+own deploy/
+
+# Generic notes, named one by one: an effort's own runbooks and sources live beside them.
+own okf/runbooks/ingest-a-source.md
+own okf/runbooks/file-an-answer-back.md
+own okf/runbooks/lint-the-wiki.md
+own okf/sources/0004-karpathy-llm-wiki.md
+
+# Architecture-artifact generation (ADR-0010). The runbooks link the template's own ADR, interview
+# runbook and worked example by absolute URL, so they resolve in a derived repo.
+own okf/runbooks/extract-an-architecture-model.md
+own okf/runbooks/grill-the-architecture-layers.md
+own okf/runbooks/derive-a-data-model.md
+own okf/runbooks/export-the-bundle-graph.md
+own okf/sources/0005-archimate-exchange-file-format.md
+own okf/sources/0006-structurizr-dsl.md
+own okf/sources/0007-llm-architecture-views-340-repos.md
+own okf/sources/0008-collaborative-llm-agents-c4.md
+own okf/sources/0009-okf-ecosystem-tooling.md
+
+only scripts/propagate.py
+only scripts/test_propagate.py
+only scripts/upgrade.py
+only scripts/test_upgrade.py

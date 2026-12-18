@@ -18,7 +18,7 @@ sources:
 
 > Extraction can only find what a bundle already says. This runbook finds what it does not,
 > by asking the owner layer by layer, weakest first, and arguing back where an answer is
-> vague. It extends [Interview the Owner](interview-the-owner.md): same rounds, defaults,
+> vague. It extends [Interview the Owner](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/runbooks/interview-the-owner.md): same rounds, defaults,
 > ledger and play-back. The new input is the **layer-coverage table** from
 > [Extract an Architecture Model](extract-an-architecture-model.md). The layers follow
 > ArchiMate's, plus `data` and `cross-cutting`; the list is this repo's own working choice,
@@ -112,7 +112,7 @@ changes a confirmed frame, follow *Changing the frame* in the interview runbook.
 
 ## Sources
 
-- None. This procedure extends the template's own [interview gate](interview-the-owner.md);
+- None. This procedure extends the template's own [interview gate](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/runbooks/interview-the-owner.md);
   the layer list is the working choice of this repo, drawing on the layer structure of
   ArchiMate ([Exchange guide](../sources/0005-archimate-exchange-file-format.md), summary
   only; the layer names themselves were not checked against the ArchiMate specification).

@@ -18,7 +18,7 @@ sources:
 
 > Read the bundle itself (not a model note) and write its notes, citations and links as a
 > graph. It gives provenance a queryable shape: the same data the integrity rules already
-> record. Part of [ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
+> record. Part of [ADR-0010](https://github.com/tom-jordan23/okf-wiki/blob/main/okf/decisions/0010-architecture-artifacts-from-the-bundle.md).
 > Other tools export frontmatter to RDF ([survey](../sources/0009-okf-ecosystem-tooling.md),
 > from search summaries only); this one is small, stdlib-only and maps our own fields.
 
