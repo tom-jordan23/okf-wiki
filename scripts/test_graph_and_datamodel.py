@@ -105,7 +105,7 @@ class Graph(unittest.TestCase):
     def test_the_real_bundle_exports(self):
         root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "okf")
         graph = g.build(root)
-        self.assertGreater(len(graph["nodes"]), 20)
+        self.assertGreater(len(graph["nodes"]), 0)  # any bundle: a derived repo may be small
         json.dumps(g.to_jsonld(graph))
 
 

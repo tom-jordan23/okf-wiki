@@ -142,6 +142,8 @@ class Grounding(unittest.TestCase):
 
     def test_the_real_self_model_is_grounded(self):
         path = os.path.join(os.path.dirname(HERE), "okf", "architecture", "okf-wiki-model.md")
+        if not os.path.isfile(path):  # the template's own model is not carried to derived repos
+            self.skipTest("okf/architecture/okf-wiki-model.md exists only in the template")
         warnings, n = gm.check(archmodel.load(path), os.path.dirname(path))
         self.assertEqual(warnings, [])
         self.assertGreater(n["checked"], 20)
