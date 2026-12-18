@@ -12,3 +12,4 @@ Architecture/decision records, numbered. New note: copy `../templates/decision.m
 - [ADR-0007: Adopt OKF v0.2, moving the integrity extension onto its native fields](0007-adopt-okf-v0-2.md) — *(accepted)*
 - [ADR-0008: Interview the owner and confirm intent before synthesizing](0008-interview-and-confirm-intent.md) — *(proposed)*
 - [ADR-0009: Adopt the LLM-wiki maintenance operations: ingest, file-back, lint, ranked search](0009-llm-wiki-maintenance-operations.md) — *(accepted)*
+- [ADR-0010: Generate architecture artifacts from the bundle through a canonical model](0010-architecture-artifacts-from-the-bundle.md) — *(proposed)*

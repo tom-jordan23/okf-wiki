@@ -12,3 +12,5 @@ Repeatable procedures. New note: copy `../templates/runbook.md`.
 - [Ingest a Source](ingest-a-source.md) — one source updates every note it touches, then indexes and log, per ADR-0009.
 - [File an Answer Back](file-an-answer-back.md) — turn a good answer into a draft note, never pre-verified, per ADR-0009.
 - [Lint the Wiki](lint-the-wiki.md) — run `scripts/lint.py`, then read for contradictions and superseded claims, per ADR-0009.
+- [Extract an Architecture Model](extract-an-architecture-model.md) — read the bundle into one canonical, row-sourced model that every architecture renderer uses, per ADR-0010.
+- [Grill the Architecture Layers](grill-the-architecture-layers.md) — interview the owner on the layers the bundle covers thinly or not at all, per ADR-0010.

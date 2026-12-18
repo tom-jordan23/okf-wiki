@@ -11,3 +11,8 @@ Markdown links. New note: copy `../templates/source.md`.
 - [Claude Agent SDK](0003-claude-agent-sdk.md) — evidence for the agentic-navigation approach in ADR-0003. *(verified)*
 - [EXAMPLE: Owner interview, datastore decision](EXAMPLE-owner-interview-datastore.md) — a fictional `interview` source note showing how owner answers are captured (Weak until corroborated). *(draft)*
 - [Karpathy: LLM Wiki (idea file)](0004-karpathy-llm-wiki.md) — the pattern ADR-0009 compares this template against. *(draft)*
+- [ArchiMate Model Exchange File Format guide](0005-archimate-exchange-file-format.md) — target format for generated ArchiMate artifacts. *(draft, summary only)*
+- [Structurizr DSL (and LikeC4)](0006-structurizr-dsl.md) — target format for generated C4 artifacts. *(draft, summary only)*
+- [LLM-generated architecture views, 340 repos](0007-llm-architecture-views-340-repos.md) — arXiv 2603.21178; granularity mismatch. *(draft, summary only)*
+- [Collaborative LLM agents for C4](0008-collaborative-llm-agents-c4.md) — arXiv 2510.22787; YAML intermediate then render. *(draft, summary only)*
+- [OKF ecosystem tooling and frontmatter-to-RDF exporters](0009-okf-ecosystem-tooling.md) — what exists; none builds architecture models. *(draft, summary only)*

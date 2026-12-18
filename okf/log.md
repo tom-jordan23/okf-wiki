@@ -20,6 +20,27 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-17] build | Keystone runbooks for architecture-artifact generation
+
+- Proposed [ADR-0010](decisions/0010-architecture-artifacts-from-the-bundle.md): one canonical
+  model, agent extraction, deterministic renderers. Status `proposed`; owner has not accepted it.
+- Added the [architecture-model template](templates/architecture-model.md) (elements,
+  relationships, layer coverage tables), plus the runbooks
+  [Extract an Architecture Model](runbooks/extract-an-architecture-model.md) and
+  [Grill the Architecture Layers](runbooks/grill-the-architecture-layers.md).
+- All `draft`, confidence low, no `verified` entry. Not yet tried on a real bundle; renderers
+  (C4, ArchiMate) are not built.
+
+## [2026-12-17] ingest | Research sources for architecture-artifact runbooks
+
+- Added five `source` notes ([0005](sources/0005-archimate-exchange-file-format.md) to
+  [0009](sources/0009-okf-ecosystem-tooling.md)): ArchiMate Exchange File Format, Structurizr
+  DSL/LikeC4, two arXiv papers on LLM architecture generation, and OKF ecosystem tooling.
+- All are `draft`, `read_depth: summary-tool`, confidence low: known from web-search
+  summaries only, no page opened, no `verified` entry. Paper titles and authors not captured.
+- Basis for the planned architecture-extraction and layer-grilling runbooks. OKF v0.3 was
+  noticed in results and not checked; this bundle still pins v0.2.
+
 ## [2026-12-11] decision | ADR-0009: LLM-wiki maintenance operations (accepted)
 
 - Compared the template with [Karpathy's LLM wiki](sources/0004-karpathy-llm-wiki.md) and closed
