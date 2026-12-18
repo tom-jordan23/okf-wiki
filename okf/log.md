@@ -20,6 +20,21 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-18] build | First self-model, data-model and graph tooling (steps 4 and 5)
+
+- Extracted a first-pass [model of this template](architecture/okf-wiki-model.md) (20 elements,
+  28 relationships) and rendered it to `docs/architecture/`: Structurizr DSL, Mermaid, ArchiMate
+  XML and CSV, ER diagram and glossary. The XML validates against the Open Group XSD.
+  The location `docs/architecture/` is ADR-0010's proposal, not yet accepted.
+- Added `scripts/render_datamodel.py`, `scripts/export_graph.py`, `scripts/test_graph_and_datamodel.py`
+  (13 tests) and the runbooks [Derive a Data Model](runbooks/derive-a-data-model.md) and
+  [Export the Bundle as a Graph](runbooks/export-the-bundle-graph.md).
+- What the real run showed: the model format works, but 13 of 28 relationships are `inferred`
+  because system-to-container nesting has to be written as `composition` rows; and the model has
+  no attribute, cardinality or access-type columns, so data models are boxes and lines only.
+- The layer grill has **not** been run, so the thin and absent layers are questions for the
+  owner. Nothing here is `verified`.
+
 ## [2026-12-18] build | ArchiMate renderer (step 3, part 2)
 
 - Added `scripts/render_archimate.py` (Open Exchange XML and Archi CSV) and

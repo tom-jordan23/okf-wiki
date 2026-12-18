@@ -14,3 +14,5 @@ Repeatable procedures. New note: copy `../templates/runbook.md`.
 - [Lint the Wiki](lint-the-wiki.md) — run `scripts/lint.py`, then read for contradictions and superseded claims, per ADR-0009.
 - [Extract an Architecture Model](extract-an-architecture-model.md) — read the bundle into one canonical, row-sourced model that every architecture renderer uses, per ADR-0010.
 - [Grill the Architecture Layers](grill-the-architecture-layers.md) — interview the owner on the layers the bundle covers thinly or not at all, per ADR-0010.
+- [Derive a Data Model and Glossary](derive-a-data-model.md) — render the model's data layer as an ER diagram and glossary, and ask for what it cannot hold, per ADR-0010.
+- [Export the Bundle as a Graph](export-the-bundle-graph.md) — notes, citations and links as JSON or PROV-O JSON-LD, plus dependents and unreviewed reports, per ADR-0010.

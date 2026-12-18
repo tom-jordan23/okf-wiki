@@ -87,6 +87,11 @@ python3 scripts/render_archimate.py MODEL.md -o docs/architecture/<name>.archima
 python3 scripts/render_archimate.py MODEL.md --format csv -o docs/architecture/<name>-csv
 ```
 
+Then [Derive a Data Model and Glossary](derive-a-data-model.md) for the data layer, and
+[Export the Bundle as a Graph](export-the-bundle-graph.md) for provenance queries.
+A worked example, first pass only and not yet grilled, is
+[the okf-wiki template's own model](../architecture/okf-wiki-model.md).
+
 Outputs are build artifacts: re-render, never hand-edit. Where they live is an open decision in
 [ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
 
