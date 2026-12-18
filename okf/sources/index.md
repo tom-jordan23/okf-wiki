@@ -16,3 +16,4 @@ Markdown links. New note: copy `../templates/source.md`.
 - [LLM-generated architecture views, 340 repos](0007-llm-architecture-views-340-repos.md) — arXiv 2603.21178; granularity mismatch. *(draft, summary only)*
 - [Collaborative LLM agents for C4](0008-collaborative-llm-agents-c4.md) — arXiv 2510.22787; YAML intermediate then render. *(draft, summary only)*
 - [OKF ecosystem tooling and frontmatter-to-RDF exporters](0009-okf-ecosystem-tooling.md) — what exists; none builds architecture models. *(draft, summary only)*
+- [Archi: ArchiMate relationship matrix](0010-archi-relationship-matrix.md) — data behind the relationship-validity check. *(draft, full file machine-parsed)*

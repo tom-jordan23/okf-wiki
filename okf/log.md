@@ -20,6 +20,19 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-18] build | Relationship-validity and grounding checks
+
+- From the prior-art review: vendored Archi's ArchiMate 3.2 relationship matrix (MIT) as
+  `scripts/data/archimate-relationships.tsv` ([source](sources/0010-archi-relationship-matrix.md));
+  `archmodel.py` now warns on a relationship type not allowed between two element types and
+  `render_archimate.py` refuses it unless `--skip-invalid`. Added `scripts/ground_model.py`, a
+  lexical check that `extracted` and `owner-stated` rows are mentioned in the notes they cite.
+- First run on the [self-model](architecture/okf-wiki-model.md): fixed one invalid relationship
+  (`r28`), renamed two elements to the cited ADRs' words, and changed two relationships to
+  `inferred`. Two C4-nesting rows (`r01`, `r09`) stay and are omitted from ArchiMate output.
+- 15 tests in `scripts/test_model_checks.py`. The matrix is Archi's encoding, not compared with the
+  specification; the grounding check is lexical, so it finds unmentioned rows, not wrong ones.
+
 ## [2026-12-18] build | Upgrade process: manifest, three-way merge, owned-file edits
 
 - `scripts/upgrade.py` now merges a repo's own edits to a template file three ways (base: the

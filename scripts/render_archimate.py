@@ -14,6 +14,11 @@ gives the same bytes.
 ArchiMate element and relationship names come from the model's `kind` and `type` columns
 (`business-actor` -> BusinessActor, `serving` -> Serving; CSV adds the `Relationship` suffix).
 
+Relationships ArchiMate 3.2 does not allow between two element types (Archi's matrix, see
+archmodel.invalid_relationships) stop the render. `--skip-invalid` leaves them out instead, says
+which in the model's documentation and on stderr; use it for rows that exist only to nest C4
+containers (a system "composing" its data store has no ArchiMate meaning).
+
 Not done, on purpose or not yet: no diagrams (elements land in Archi's model tree, not on a
 view); no `accessType` or `modifier` on Access and Influence relationships (the model has no
 column for them); no check against ArchiMate's table of permitted relationships between
@@ -97,7 +102,8 @@ def to_xml(model: dict, model_text: str = "") -> str:
     _text(root, "name", model["title"])
     _text(root, "documentation",
           "Generated from the architecture model; every row traces to a note in the bundle. "
-          + coverage_line(model))
+          + coverage_line(model)
+          + (f" Omitted as not allowed by ArchiMate 3.2: {', '.join(model['omitted'])}." if model.get("omitted") else ""))
     if model["elements"]:
         els = ET.SubElement(root, _q("elements"))
         for e in model["elements"]:
@@ -164,6 +170,8 @@ def main(argv: list) -> int:
     ap.add_argument("model")
     ap.add_argument("--format", choices=("xml", "csv"), default="xml")
     ap.add_argument("-o", "--output", help="a file (xml, default stdout) or a directory (csv, required)")
+    ap.add_argument("--skip-invalid", action="store_true",
+                    help="omit relationships ArchiMate 3.2 does not allow, instead of refusing the render")
     args = ap.parse_args(argv[1:])
     if args.format == "csv" and not args.output:
         print("error: --format csv needs -o DIRECTORY", file=sys.stderr)
@@ -180,6 +188,17 @@ def main(argv: list) -> int:
             for e in errors:
                 print(f"error: {e}", file=sys.stderr)
             return 1
+        bad = archmodel.invalid_relationships(model)
+        if bad:
+            for r, fk, tk, allowed in bad:
+                print(f"{'omitted' if args.skip_invalid else 'error'}: {r['id']}: ArchiMate 3.2 does not allow "
+                      f"`{r['type']}` from {fk} to {tk} (allowed: {', '.join(allowed) or 'none'})", file=sys.stderr)
+            if not args.skip_invalid:
+                print("fix the model, or pass --skip-invalid to leave these relationships out", file=sys.stderr)
+                return 1
+            ids = {r["id"] for r, *_ in bad}
+            model["relationships"] = [r for r in model["relationships"] if r["id"] not in ids]
+            model["omitted"] = sorted(ids)
         if args.format == "xml":
             result = to_xml(model, text)
             if args.output:

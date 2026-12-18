@@ -44,6 +44,50 @@ CONFIDENCE = ("low", "medium", "high")
 COVERAGE = ("present", "thin", "absent", "n/a-confirmed")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
+# Which relationship types ArchiMate 3.2 allows between two element types: Archi's matrix, vendored
+# by scripts/vendor_archi_matrix.py (MIT, see data/ARCHI-LICENSE.txt). Not compared with the spec.
+MATRIX_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "archimate-relationships.tsv")
+REL_LETTER = {"composition": "c", "aggregation": "g", "assignment": "i", "realization": "r", "serving": "v",
+              "access": "a", "influence": "n", "triggering": "t", "flow": "f", "specialization": "s",
+              "association": "o"}
+_matrix: dict | None = None
+
+
+def camel(kind: str) -> str:
+    return "".join(w.capitalize() for w in kind.split("-"))
+
+
+def matrix() -> dict:
+    """{(SourceType, TargetType): letters}, or {} when the data file is missing (the check is then skipped)."""
+    global _matrix
+    if _matrix is None:
+        _matrix = {}
+        if os.path.isfile(MATRIX_FILE):
+            with open(MATRIX_FILE, encoding="utf-8") as f:
+                for line in f:
+                    if line.strip() and not line.startswith("#"):
+                        src, dst, letters = line.rstrip("\n").split("\t")
+                        _matrix[(src, dst)] = letters
+    return _matrix
+
+
+def allowed_relationships(from_kind: str, to_kind: str):
+    """The relationship types ArchiMate allows from one element kind to another, or None if unknown."""
+    letters = matrix().get((camel(from_kind), camel(to_kind)))
+    return None if letters is None else [t for t, c in REL_LETTER.items() if c in letters]
+
+
+def invalid_relationships(model: dict) -> list:
+    """Rows whose type ArchiMate 3.2 does not allow between the two element kinds (per Archi's matrix)."""
+    kinds = {e["id"]: e["kind"] for e in model["elements"]}
+    bad = []
+    for r in model["relationships"]:
+        if r["from"] in kinds and r["to"] in kinds and r["type"] in REL_LETTER:
+            allowed = allowed_relationships(kinds[r["from"]], kinds[r["to"]])
+            if allowed is not None and r["type"] not in allowed:
+                bad.append((r, kinds[r["from"]], kinds[r["to"]], allowed))
+    return bad
+
 
 class ModelError(Exception):
     """The note cannot be read as a model (missing table, wrong columns, ragged row)."""
@@ -165,6 +209,9 @@ def check(model: dict, base_dir: str | None = None):
             else:
                 linked.add(r[end])
         _check_provenance(r, at, r["id"], errors, base_dir)
+    for r, fk, tk, allowed in invalid_relationships(model):
+        warnings.append(f"line {r['_line']}: {r['id']}: ArchiMate 3.2 does not allow `{r['type']}` from {fk} to {tk}"
+                        f" (allowed: {', '.join(allowed) or 'none'}); render_archimate.py will refuse it")
     for e in model["elements"]:
         if e["id"] not in linked:
             warnings.append(f"line {e['_line']}: element {e['id']!r} has no relationships (a missed link?)")

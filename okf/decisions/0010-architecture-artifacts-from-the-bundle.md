@@ -16,6 +16,7 @@ sources:
   - {id: 0007-llm-architecture-views-340-repos, resource: ../sources/0007-llm-architecture-views-340-repos.md}
   - {id: 0008-collaborative-llm-agents-c4, resource: ../sources/0008-collaborative-llm-agents-c4.md}
   - {id: 0009-okf-ecosystem-tooling, resource: ../sources/0009-okf-ecosystem-tooling.md}
+  - {id: 0010-archi-relationship-matrix, resource: ../sources/0010-archi-relationship-matrix.md}
 ---
 
 # ADR-0010: Generate architecture artifacts from the bundle through a canonical model
@@ -63,6 +64,14 @@ All five sources are known from search summaries only.
    from, and never edited by hand. Proposed location: `docs/architecture/` (the optional
    publish surface). **Open decision for the owner.**
 
+6. **Two deterministic checks sit between extraction and rendering.** `archmodel.py` rejects a
+   relationship type ArchiMate 3.2 does not allow between two element types, using
+   [Archi's matrix](../sources/0010-archi-relationship-matrix.md); `ground_model.py` flags a row
+   whose cited note does not mention it. Both warn and a person judges; the ArchiMate renderer
+   refuses invalid relationships unless told to skip them. The first run on this repo's own
+   [model](../architecture/okf-wiki-model.md) found one invalid relationship, two names the cited
+   notes do not use, and two rows that were really inferred.
+
 ## Consequences
 
 - One place to review and correct; every output follows from it, so fixes do not fork.
@@ -94,3 +103,4 @@ All five sources are known from search summaries only.
 - [LLM-generated architecture views, 340 repos](../sources/0007-llm-architecture-views-340-repos.md)
 - [Collaborative LLM agents for C4](../sources/0008-collaborative-llm-agents-c4.md)
 - [OKF ecosystem tooling](../sources/0009-okf-ecosystem-tooling.md)
+- [Archi relationship matrix](../sources/0010-archi-relationship-matrix.md)

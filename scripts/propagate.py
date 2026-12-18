@@ -83,6 +83,7 @@ CHECKS = (
     ("scripts/test_render_c4.py", ["python3", "scripts/test_render_c4.py"]),
     ("scripts/test_render_archimate.py", ["python3", "scripts/test_render_archimate.py"]),
     ("scripts/test_graph_and_datamodel.py", ["python3", "scripts/test_graph_and_datamodel.py"]),
+    ("scripts/test_model_checks.py", ["python3", "scripts/test_model_checks.py"]),
     ("chat/test_navigator.py", ["python3", "chat/test_navigator.py"]),
     ("chat/run_poc.py", ["python3", "chat/run_poc.py", "--dry-run"]),
 )

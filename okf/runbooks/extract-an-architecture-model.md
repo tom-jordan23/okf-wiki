@@ -13,6 +13,7 @@ stale_after: 2027-06-17T00:00:00Z
 sources:
   - {id: 0007-llm-architecture-views-340-repos, resource: ../sources/0007-llm-architecture-views-340-repos.md}
   - {id: 0008-collaborative-llm-agents-c4, resource: ../sources/0008-collaborative-llm-agents-c4.md}
+  - {id: 0010-archi-relationship-matrix, resource: ../sources/0010-archi-relationship-matrix.md}
 ---
 
 # Extract an Architecture Model
@@ -64,7 +65,13 @@ sources:
 9. **Hand off to the grill.** If any layer is `thin` or `absent`, run
    [Grill the Architecture Layers](grill-the-architecture-layers.md), then **repeat steps 4 to
    8** for the answers (rows from interviews are `owner-stated`).
-10. **Check the model against itself:**
+10. **Run the two checks, then read the model against itself.**
+    `python3 scripts/archmodel.py MODEL.md` checks the tables and, from Archi's matrix
+    ([source](../sources/0010-archi-relationship-matrix.md)), whether each relationship type is
+    allowed between its two element types in ArchiMate 3.2. `python3 scripts/ground_model.py MODEL.md`
+    checks that every `extracted` or `owner-stated` row is mentioned in the note it cites. Both
+    only warn. A grounding warning means a wrong source, a rename, or a row that is really
+    `inferred`: fix the row, do not silence the check. Then:
     - every `id` is unique, and every `from`/`to` exists;
     - every `extracted` or `inferred` row has a `source` that resolves to a real note;
     - no element has zero relationships unless the row says why (an orphan is often a missed
@@ -87,6 +94,10 @@ python3 scripts/render_archimate.py MODEL.md -o docs/architecture/<name>.archima
 python3 scripts/render_archimate.py MODEL.md --format csv -o docs/architecture/<name>-csv
 ```
 
+The ArchiMate renderer refuses a relationship ArchiMate 3.2 does not allow. A row that exists only
+to nest C4 containers (a system "composing" a data store) is not a real ArchiMate relationship:
+add `--skip-invalid` to leave such rows out. The output's documentation names what was omitted.
+
 Then [Derive a Data Model and Glossary](derive-a-data-model.md) for the data layer, and
 [Export the Bundle as a Graph](export-the-bundle-graph.md) for provenance queries.
 A worked example, first pass only and not yet grilled, is
@@ -97,6 +108,8 @@ Outputs are build artifacts: re-render, never hand-edit. Where they live is an o
 
 ## Verification
 
+- `archmodel.py` reports no errors, and every relationship warning is either fixed or a known
+  C4-nesting row; `ground_model.py` flags nothing you have not looked at.
 - A person can pick any row and reach the sentence that supports it in under a minute.
 - Counts: `assumed` rows are listed in *Gaps and assumptions*, and none is hidden in a table.
 - The layer-coverage table agrees with the element rows.
@@ -114,3 +127,4 @@ A bundle too thin to model is a valid result; say so in the layer table.
 
 - [LLM-generated architecture views, 340 repos](../sources/0007-llm-architecture-views-340-repos.md)
 - [Collaborative LLM agents for C4](../sources/0008-collaborative-llm-agents-c4.md)
+- [Archi relationship matrix](../sources/0010-archi-relationship-matrix.md)
