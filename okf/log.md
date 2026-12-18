@@ -20,6 +20,18 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-18] build | ArchiMate renderer (step 3, part 2)
+
+- Added `scripts/render_archimate.py` (Open Exchange XML and Archi CSV) and
+  `scripts/test_render_archimate.py` (18 tests). Documented the render commands in the
+  [extract runbook](runbooks/extract-an-architecture-model.md).
+- Checked against primary material: generated XML validates against the Open Group
+  `archimate3_Model.xsd` (3.1) with `xmllint`, and the CSV headers match the Archi User Guide's
+  import section. Both were read in full on 2026-12-18; the sources' notes are still
+  summary-only and have no `verified` entry.
+- Not checked: a real import into Archi; ArchiMate's permitted-relationship table (not
+  enforced, so Archi may warn); the DSL against Structurizr. No diagrams are generated.
+
 ## [2026-12-17] build | Model parser and C4 renderer (step 3, part 1)
 
 - Added `scripts/archmodel.py` (parse and check the [architecture-model](templates/architecture-model.md)

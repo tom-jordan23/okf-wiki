@@ -75,6 +75,21 @@ sources:
     `## [YYYY-MM-DD] build | <model title>` entry to `../log.md`.
 12. **Run** `python3 scripts/validate.py` and `python3 scripts/lint.py`.
 
+## Render
+
+Once the model passes `python3 scripts/archmodel.py okf/architecture/<name>-model.md`
+(errors stop a render; warnings are for you to read):
+
+```sh
+python3 scripts/render_c4.py MODEL.md -o docs/architecture/<name>.dsl                # Structurizr DSL
+python3 scripts/render_c4.py MODEL.md --format mermaid -o docs/architecture/<name>.mmd
+python3 scripts/render_archimate.py MODEL.md -o docs/architecture/<name>.archimate.xml
+python3 scripts/render_archimate.py MODEL.md --format csv -o docs/architecture/<name>-csv
+```
+
+Outputs are build artifacts: re-render, never hand-edit. Where they live is an open decision in
+[ADR-0010](../decisions/0010-architecture-artifacts-from-the-bundle.md).
+
 ## Verification
 
 - A person can pick any row and reach the sentence that supports it in under a minute.
