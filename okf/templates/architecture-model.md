@@ -35,7 +35,7 @@ sources: []
   - technology: `node device system-software technology-service artifact communication-network`
   - physical: `facility equipment`
   - implementation: `work-package deliverable plateau gap`
-- **c4** (application and technology elements only, else `-`): `person | system | container | component | external | -`
+- **c4** (what a C4 diagram draws: the people who use the system, the system, its containers and components, and external systems; `-` for everything else): `person | system | container | component | external | -`
 - **relationship type:** `composition aggregation assignment realization serving access influence triggering flow specialization association`
 - **state:** `extracted` (the note says so) `inferred` (follows from notes; say how in `claim`) `owner-stated` (interview answer, Weak until corroborated) `assumed` (a guess, listed on purpose)
 - **confidence:** `low | medium | high`: how well the cited claim supports the row.

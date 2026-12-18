@@ -53,9 +53,11 @@ sources:
 6. **Extract relationships.** One row per stated connection, with a `type` from the vocabulary.
    A relationship whose `from` or `to` has no element row is an error. Add the element or
    drop the relationship.
-7. **Set `c4`** on application and technology elements: who uses it (`person`), the system
-   in scope (`system`), what it is built from (`container`, `component`), and what lies
-   outside (`external`). Use `-` elsewhere.
+7. **Set `c4`** on what a C4 diagram would draw: who uses the system (`person`, usually a
+   business actor), the system in scope (`system`), what it is built from (`container`,
+   `component`), and what lies outside (`external`). Use `-` elsewhere. Hierarchy is a
+   `composition` relationship from system to container, or container to component; a lone
+   container may omit it when there is exactly one `system`.
 8. **Fill the layer-coverage table.** For each layer count its elements and rate it `present`
    (a reader could draw it), `thin`, or `absent`, citing the evidence. Never write
    `n/a-confirmed` yourself: only the owner can say a layer does not apply.

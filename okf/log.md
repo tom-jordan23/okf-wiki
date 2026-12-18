@@ -20,6 +20,15 @@ latest work. `op` is one of `ingest` (a source went in), `query` (an answer was 
 `build` (tooling or structure), `migrate` (a format change). `scripts/lint.py` flags headings
 that lack the prefix. ([ADR-0009](decisions/0009-llm-wiki-maintenance-operations.md))
 
+## [2026-12-17] build | Model parser and C4 renderer (step 3, part 1)
+
+- Added `scripts/archmodel.py` (parse and check the [architecture-model](templates/architecture-model.md)
+  tables), `scripts/render_c4.py` (Structurizr DSL and Mermaid C4) and `scripts/test_render_c4.py`
+  (26 tests, including a guard that the template vocabulary matches the code).
+- Clarified the template's `c4` column: it marks what a C4 diagram draws, on any layer.
+- Not yet checked: the DSL against a real Structurizr parser (no local tool; a Docker run was
+  not permitted), and Mermaid against its renderer. `render_archimate.py` is not built.
+
 ## [2026-12-17] build | Keystone runbooks for architecture-artifact generation
 
 - Proposed [ADR-0010](decisions/0010-architecture-artifacts-from-the-bundle.md): one canonical
